@@ -3,6 +3,8 @@
 #  1. actualiza el sistema
 #  2. verifica que existe; solo instala lo que falta (incluye nvim si falta)
 #  3. copia los archivos del repo a la carpeta default (~/.config/nvim)
+# Con --no-sudo se omiten actualizacion y paquetes del sistema (util desde
+# i3dots en equipos sin permisos sudo); nvim 0.11.5+ debe estar en el PATH.
 # MongoDB se elimino a proposito: mongodb-tools/mongosh no existen en los
 # repos oficiales de Arch (solo AUR) y rompian la instalacion.
 
@@ -12,9 +14,21 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/nvim"
 REPO_URL="${REPO_URL:-https://github.com/Maurux01/omninvim.git}"
+NO_SUDO=0
 SOURCE_DIR=""
 TEMP_DIR=""
 WARNINGS=()
+
+for arg in "$@"; do
+    case "$arg" in
+        --no-sudo) NO_SUDO=1 ;;
+        -h|--help)
+            echo "Uso: $0 [--no-sudo]"
+            echo "  --no-sudo  no actualiza el sistema ni instala paquetes con sudo"
+            exit 0
+            ;;
+    esac
+done
 
 warn() {
     WARNINGS+=("$*")
@@ -64,6 +78,11 @@ ensure_neovim() {
     echo ""
     echo "Checking Neovim..."
     if ! command -v nvim >/dev/null 2>&1; then
+        if [ "$NO_SUDO" -eq 1 ]; then
+            echo "ERROR: modo --no-sudo y no hay nvim en el PATH." >&2
+            echo "       Instala nvim 0.11.5+ en ~/.local/bin antes de correr este script." >&2
+            return 1
+        fi
         echo "Neovim no encontrado. Instalandolo..."
         case "$OS" in
             Arch) sudo pacman -S --noconfirm --needed neovim ;;
@@ -86,6 +105,10 @@ ensure_neovim() {
 # 1. Actualizar el sistema primero.
 update_system() {
     echo ""
+    if [ "$NO_SUDO" -eq 1 ]; then
+        echo "Modo --no-sudo: no se actualiza el sistema."
+        return 0
+    fi
     echo "Actualizando el sistema..."
     case "$OS" in
         Arch) sudo pacman -Syu --noconfirm ;;
@@ -108,6 +131,10 @@ queue_missing() {
 install_missing_system_packages() {
     echo ""
     echo "Checking system packages..."
+    if [ "$NO_SUDO" -eq 1 ]; then
+        echo "Modo --no-sudo: no se instalan paquetes del sistema."
+        return 0
+    fi
 
     MISSING_ARCH=()
     MISSING_DEBIAN=()
@@ -189,6 +216,8 @@ install_missing_npm_packages() {
     echo "Installing missing npm packages: ${MISSING_NPM[*]}"
     if [ "$(id -u)" -eq 0 ]; then
         npm install -g "${MISSING_NPM[@]}" || warn "fallo npm global"
+    elif [ "$NO_SUDO" -eq 1 ]; then
+        npm install -g "${MISSING_NPM[@]}" || warn "fallo npm global (modo --no-sudo)"
     elif command -v sudo >/dev/null 2>&1; then
         sudo npm install -g "${MISSING_NPM[@]}" || warn "fallo npm global"
     else
@@ -260,15 +289,19 @@ install_tree_sitter_cli() {
     fi
     [ -n "$ver" ] && echo "  ✗ tree-sitter $ver demasiado viejo (se necesita >= 0.26.1)"
 
-    case "$OS" in
-        Arch) sudo pacman -S --noconfirm --needed tree-sitter-cli || true ;;
-        Fedora) sudo dnf install -y tree-sitter-cli || true ;;
-        Debian)
-            if apt-cache show tree-sitter-cli >/dev/null 2>&1; then
-                sudo apt-get install -y tree-sitter-cli || true
-            fi
-            ;;
-    esac
+    if [ "$NO_SUDO" -eq 1 ]; then
+        echo "  Modo --no-sudo: se usa el binario descargado en ~/.local/bin."
+    else
+        case "$OS" in
+            Arch) sudo pacman -S --noconfirm --needed tree-sitter-cli || true ;;
+            Fedora) sudo dnf install -y tree-sitter-cli || true ;;
+            Debian)
+                if apt-cache show tree-sitter-cli >/dev/null 2>&1; then
+                    sudo apt-get install -y tree-sitter-cli || true
+                fi
+                ;;
+        esac
+    fi
 
     ver="$(ts_version || true)"
     if version_ok "$ver"; then
