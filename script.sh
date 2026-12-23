@@ -35,6 +35,13 @@ warn() {
     echo "AVISO: $*" >&2
 }
 
+# Los pasos headless pueden colgarse esperando una confirmación interactiva.
+# Los acotamos para que el instalador nunca quede detenido indefinidamente.
+NVIM_INSTALL_TIMEOUT="${NVIM_INSTALL_TIMEOUT:-300}"
+nvim_install() {
+    timeout "$NVIM_INSTALL_TIMEOUT" env SIMPLEVIM_INSTALL=1 nvim --headless "$@" +qa
+}
+
 check_command() {
     if command -v "$1" >/dev/null 2>&1; then
         echo "  ✓ $1 already installed"
@@ -395,16 +402,30 @@ install_lazy_plugins() {
     echo ""
     echo "Installing Lazy plugins (missing only)..."
 
-    SIMPLEVIM_INSTALL=1 nvim --headless "+Lazy! install" +qa \
-        || warn "fallo Lazy install (abre nvim y corre :Lazy para completarlo)."
+    nvim_install "+Lazy! install" \
+        || warn "fallo/timeout Lazy install (abre nvim y corre :Lazy para completarlo)."
 }
 
-# 4a. LSP via Mason (idempotente: Mason salta lo ya instalado).
+# 4a. LSP/formatters via Mason (idempotente: Mason salta lo ya instalado).
 install_language_servers() {
     echo ""
-    echo "Installing language servers via Mason..."
+    echo "Installing language servers & formatters via Mason..."
 
-    local pkgs=(vtsls tailwindcss-language-server html-lsp emmet-language-server css-lsp pyright lua-language-server bash-language-server jdtls java-test java-debug-adapter google-java-format)
+    local pkgs=(
+        # Web / TS / JS
+        vtsls tailwindcss-language-server html-lsp emmet-language-server css-lsp
+        json-lsp eslint-lsp
+        # Python
+        pyright ruff
+        # Lua / Shell / PowerShell
+        lua-language-server bash-language-server powershell-editor-services shfmt
+        # Docs / config
+        marksman yaml-language-server taplo
+        # Java
+        jdtls java-test java-debug-adapter google-java-format
+        # Formatters
+        prettierd stylua
+    )
     local all_there=1
     for p in "${pkgs[@]}"; do
         if [ ! -d "$DATA_DIR/mason/packages/$p" ] && [ ! -d "$HOME/.local/share/nvim/mason/packages/$p" ]; then
@@ -417,8 +438,8 @@ install_language_servers() {
         return 0
     fi
 
-    nvim --headless "+MasonInstall ${pkgs[*]}" +qa \
-        || warn "MasonInstall devolvio error (revisa con :Mason dentro de nvim)."
+    nvim_install "+MasonInstall ${pkgs[*]}" \
+        || warn "MasonInstall devolvio error/timeout (revisa con :Mason dentro de nvim)."
 }
 
 # 4b. Treesitter parsers (API nueva en Nvim 0.12, vieja en 0.11).
@@ -426,9 +447,9 @@ install_treesitter_parsers() {
     echo ""
     echo "Installing Treesitter parsers..."
 
-    SIMPLEVIM_INSTALL=1 nvim --headless \
+    nvim_install \
         "+lua ok, err = pcall(function() require('core.treesitter').install() end); if not ok then vim.api.nvim_err_writeln(tostring(err)); vim.cmd('cquit 1') end" \
-        +qa || warn "fallo la instalacion de parsers Treesitter (se reintentan al abrir nvim)."
+        || warn "fallo/timeout la instalacion de parsers Treesitter (se reintentan al abrir nvim)."
 }
 
 verify_installation() {

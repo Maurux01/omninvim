@@ -34,21 +34,21 @@ return {
   { "rmehri01/onenord.nvim", priority = 1000, name = "onenord" },
   { "datsfilipe/vesper.nvim", priority = 1000, name = "vesper" },
 
-  { "HiPhish/rainbow-delimiters.nvim", config = function() require("rainbow-delimiters.setup").setup() end },
-  { "lukas-reineke/indent-blankline.nvim", main = "ibl", opts = { scope = { enabled = false }, indent = { char = "│" } } },
+  { "HiPhish/rainbow-delimiters.nvim", event = "BufReadPost" },
+  { "lukas-reineke/indent-blankline.nvim", main = "ibl", event = "BufReadPost", opts = { scope = { enabled = false }, indent = { char = "│" } } },
   {
     "sphamba/smear-cursor.nvim",
-    config = function()
-      require("smear_cursor").setup({
-        stiffness = 0.5,
-        trailing_stiffness = 0.35,
-        trailing_exponent = 2,
-        distance_stop_animating = 0.5,
-        hide_target_hack = true,
-      })
-    end,
+    event = "VeryLazy",
+    opts = {
+      stiffness = 0.8,
+      trailing_stiffness = 0.6,
+      trailing_exponent = 2,
+      distance_stop_animating = 0.5,
+      hide_target_hack = true,
+      time_interval = 7,
+    },
   },
-  { "mawkler/modicator.nvim", config = function() require("modicator").setup() end },
+  { "mawkler/modicator.nvim", event = "ModeChanged", opts = {} },
   {
     -- Pinta el borde de la ventana ACTIVA (Neovim solo tiene WinSeparator,
     -- sin variante NC, así que sin esto todos los splits se ven iguales).
@@ -123,13 +123,23 @@ return {
         }) end },
   { "rcarriga/nvim-notify", config = function()
     local notify = require("notify")
+    notify.setup({
+      stages = "fade",
+      render = "compact",
+      timeout = 2000,
+      max_width = 52,
+      max_height = 5,
+      top_down = false,
+      minimum_width = 20,
+      fps = 60,
+    })
     vim.notify = notify
     vim.keymap.set("n", "<leader>nd", function()
       notify.dismiss({ silent = true, pending = true })
       pcall(vim.cmd, "NoiceDismiss")
     end, { desc = "Descartar notificaciones" })
   end },
-  { "folke/zen-mode.nvim", config = function() require("zen-mode").setup({ window = { width = 120 } }) end },
+  { "folke/zen-mode.nvim", cmd = "ZenMode", opts = { window = { width = 120 } } },
   {
     "folke/noice.nvim",
     event = "VeryLazy",
@@ -141,24 +151,41 @@ return {
       require("noice").setup({
         cmdline = { enabled = true, view = "cmdline_popup" },
         popupmenu = { enabled = true },
-        messages = { enabled = true },
+        messages = { enabled = true, view = "notify", view_error = "notify", view_warn = "notify" },
         lsp = {
+          progress = { enabled = true },
           override = {
             ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
             ["vim.lsp.util.stylize_markdown"] = true,
             ["cmp.entry.get_documentation"] = true,
           },
         },
-          presets = {
-            bottom_search = false,
-            command_palette = true,
-            long_message_to_split = true,
-            lsp_doc_border = true,
+        notify = { enabled = false },
+        presets = {
+          bottom_search = false,
+          command_palette = true,
+          -- Los mensajes largos se recortan en la notificación en vez de
+          -- abrir un split gigante que tapa el editor.
+          long_message_to_split = false,
+          lsp_doc_border = true,
+        },
+        routes = {
+          -- Silenciar mensajes ruidosos y poco útiles.
+          { filter = { event = "msg_show", kind = "", find = "written" }, opts = { skip = true } },
+          { filter = { event = "msg_show", kind = "search_count" }, opts = { skip = true } },
+          { filter = { event = "msg_show", find = "yanked" }, opts = { skip = true } },
+          { filter = { event = "msg_show", find = "more lines" }, opts = { skip = true } },
+          { filter = { event = "msg_show", find = "fewer lines" }, opts = { skip = true } },
+          { filter = { event = "msg_show", find = "change;" }, opts = { skip = true } },
         },
         views = {
           cmdline_popup = {
             position = { row = "30%", col = "50%" },
             size = { width = 60, height = "auto" },
+          },
+          mini = {
+            timeout = 1500,
+            position = { row = -2, col = "100%" },
           },
         },
       })

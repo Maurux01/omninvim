@@ -17,7 +17,19 @@ if not vim.uv.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+-- Durante la instalación headless, silencia avisos de lazy/luarocks para que
+-- la salida no se llene de notificaciones enormes.
+if vim.env.SIMPLEVIM_INSTALL == "1" then
+  vim.notify = function() end
+end
+
 require("core.options")
 require("core.keymaps")
 
-require("lazy").setup("plugins")
+-- oxocarbon.nvim publica un rockspec: sin esto lazy intenta instalar rocks
+-- con hererocks en cada arranque, falla y termina en
+-- "Too many rounds of missing plugins".
+require("lazy").setup("plugins", {
+  rocks = { enabled = false },
+  checker = { enabled = false },
+})

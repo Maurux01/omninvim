@@ -13,6 +13,7 @@ return {
           "prettierd",
           "stylua",
           "ruff",
+          "shfmt",
         },
       })
     end,
@@ -56,8 +57,10 @@ return {
     ft = {
       "java",
       "javascript", "javascriptreact", "typescript", "typescriptreact",
-      "json", "jsonc", "css", "html",
+      "json", "jsonc", "css", "scss", "html",
+      "markdown", "yaml", "graphql",
       "python", "lua",
+      "sh", "bash", "zsh",
     },
     opts = {
       formatters_by_ft = {
@@ -69,9 +72,16 @@ return {
         json = { "prettierd", lsp_format = "fallback" },
         jsonc = { "prettierd", lsp_format = "fallback" },
         css = { "prettierd", lsp_format = "fallback" },
+        scss = { "prettierd", lsp_format = "fallback" },
         html = { "prettierd", lsp_format = "fallback" },
+        markdown = { "prettierd", lsp_format = "fallback" },
+        yaml = { "prettierd", lsp_format = "fallback" },
+        graphql = { "prettierd", lsp_format = "fallback" },
         python = { "ruff_format" },
         lua = { "stylua" },
+        sh = { "shfmt" },
+        bash = { "shfmt" },
+        zsh = { "shfmt" },
       },
       format_on_save = { timeout_ms = 2000, lsp_format = "fallback" },
     },

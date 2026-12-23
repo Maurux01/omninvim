@@ -27,6 +27,12 @@ return {
         ["<CR>"] = { "accept", "fallback" },
       },
       appearance = { nerd_font_variant = "mono" },
+      completion = {
+        menu = { border = "rounded" },
+        documentation = { auto_show = true, auto_show_delay_ms = 200, window = { border = "rounded" } },
+        ghost_text = { enabled = false },
+      },
+      signature = { enabled = true, window = { border = "rounded" } },
       sources = { default = { "lsp", "path", "snippets", "buffer" } },
     },
   },
@@ -74,8 +80,15 @@ return {
         },
       })
       vim.lsp.config("cssls", { capabilities = capabilities })
+      vim.lsp.config("jsonls", { capabilities = capabilities })
+      vim.lsp.config("eslint", { capabilities = capabilities })
+      vim.lsp.config("marksman", { capabilities = capabilities })
+      vim.lsp.config("yamlls", { capabilities = capabilities })
+      vim.lsp.config("taplo", { capabilities = capabilities })
       vim.lsp.config("bashls", { capabilities = capabilities })
+      vim.lsp.config("powershell_es", { capabilities = capabilities })
       vim.lsp.config("pyright", { capabilities = capabilities })
+      vim.lsp.config("ruff", { capabilities = capabilities })
       vim.lsp.config("lua_ls", {
         capabilities = capabilities,
         settings = {
@@ -85,23 +98,31 @@ return {
           },
         },
       })
-      
 
-      require("mason-lspconfig").setup({
-        ensure_installed = { "vtsls", "tailwindcss", "html", "cssls", "pyright", "lua_ls", "bashls", "emmet_language_server" },
-        automatic_enable = false,
-      })
-
-      vim.lsp.enable({
+      local servers = {
         "vtsls",
         "tailwindcss",
         "html",
         "emmet_language_server",
         "cssls",
+        "jsonls",
+        "eslint",
+        "marksman",
+        "yamlls",
+        "taplo",
         "pyright",
+        "ruff",
         "lua_ls",
         "bashls",
+        "powershell_es",
+      }
+
+      require("mason-lspconfig").setup({
+        ensure_installed = servers,
+        automatic_enable = false,
       })
+
+      vim.lsp.enable(servers)
     end,
   },
   {

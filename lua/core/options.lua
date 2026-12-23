@@ -4,6 +4,12 @@
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 
+-- Desactivar providers que no usamos (arranque más rápido).
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_ruby_provider = 0
+
 local opt = vim.opt
 
 opt.number = true
@@ -24,12 +30,14 @@ opt.fillchars = {
 opt.laststatus = 2
 opt.splitbelow = true
 opt.splitright = true
+opt.splitkeep = "screen"
 opt.cmdheight = 0
 opt.mouse = "a"
 opt.showmode = false
 opt.tabstop = 2
 opt.shiftwidth = 2
 opt.expandtab = true
+opt.smartindent = true
 opt.autoindent = true
 opt.wrap = false
 opt.ignorecase = true
@@ -37,7 +45,14 @@ opt.smartcase = true
 opt.cursorline = true
 opt.termguicolors = true
 opt.signcolumn = "yes"
-opt.updatetime = 250
+opt.updatetime = 200
+opt.timeoutlen = 350
+opt.scrolloff = 8
+opt.sidescrolloff = 8
+opt.pumheight = 10
+opt.undofile = true
+opt.confirm = false
+opt.smoothscroll = true
 -- Wayland + wl-clipboard: wl-paste imprime "Nothing is copied" (exit 1)
 -- con el clipboard vacío y yanky (sync_with_ring) lo dispara al inicio.
 -- Se silencia stderr: exit 1 con salida vacía = clipboard vacío, sin error visible.

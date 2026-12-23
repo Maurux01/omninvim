@@ -1,9 +1,12 @@
 local M = {}
 
 M.parsers = {
-  "javascript", "typescript", "tsx", "html", "css",
-  "python", "java", "sql", "json", "lua", "bash",
+  "javascript", "typescript", "tsx", "html", "css", "scss",
+  "python", "java", "sql", "json", "jsonc", "yaml", "toml", "xml",
+  "lua", "bash", "powershell",
   "markdown", "markdown_inline",
+  "vim", "vimdoc", "query", "regex",
+  "gitignore", "diff",
 }
 
 function M.setup()
@@ -36,12 +39,25 @@ function M.setup()
 end
 
 function M.install()
-  if vim.fn.has("nvim-0.12") == 1 then
-    require("nvim-treesitter").install(M.parsers):wait(300000)
-  else
-    vim.cmd("TSInstallSync " .. table.concat(M.parsers, " "))
-  end
+  -- nvim-treesitter pregunta "reinstall? y/n" en headless si el parser ya
+  -- existe: eso dejaba el instalador colgado. Solo instalamos los que faltan.
+  local missing = {}
   for _, lang in ipairs(M.parsers) do
+    if not pcall(vim.treesitter.language.add, lang) then
+      table.insert(missing, lang)
+    end
+  end
+  if #missing == 0 then
+    return
+  end
+
+  if vim.fn.has("nvim-0.12") == 1 then
+    require("nvim-treesitter").install(missing):wait(120000)
+  else
+    vim.cmd("TSInstallSync " .. table.concat(missing, " "))
+  end
+
+  for _, lang in ipairs(missing) do
     assert(vim.treesitter.language.add(lang), "No se pudo instalar el parser: " .. lang)
   end
 end

@@ -30,6 +30,29 @@ vim.keymap.set({ "n", "x", "o" }, "s", function() require("flash").jump() end, {
 vim.keymap.set("n", "<leader>z", "<cmd>ZenMode<CR>", { desc = "Zen Mode" })
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 vim.keymap.set("n", "<C-s>", "<cmd>w<CR>", { desc = "Save" })
+vim.keymap.set({ "i", "x", "s" }, "<C-s>", "<Esc><cmd>w<CR>", { desc = "Save" })
+
+-- Mover líneas en visual (con indentación automática)
+vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv", { desc = "Mover línea abajo", silent = true })
+vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "Mover línea arriba", silent = true })
+
+-- Mantener selección al indentar
+vim.keymap.set("v", "<", "<gv", { desc = "Indent left" })
+vim.keymap.set("v", ">", ">gv", { desc = "Indent right" })
+
+-- Diagnósticos rápidos
+vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Diagnóstico anterior" })
+vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Diagnóstico siguiente" })
+vim.keymap.set("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Diagnóstico (float)" })
+
+-- Formatear buffer
+vim.keymap.set({ "n", "v" }, "<leader>cf", function()
+  require("conform").format({ async = true, lsp_format = "fallback" })
+end, { desc = "Formatear buffer" })
+
+-- Utilidades
+vim.keymap.set("n", "<leader>l", "<cmd>Lazy<CR>", { desc = "Lazy" })
+vim.keymap.set("n", "<leader>cm", "<cmd>Mason<CR>", { desc = "Mason" })
 
 vim.keymap.set("n", "<S-h>", "<cmd>BufferLineCyclePrev<CR>", { desc = "Prev Buffer" })
 vim.keymap.set("n", "<S-l>", "<cmd>BufferLineCycleNext<CR>", { desc = "Next Buffer" })

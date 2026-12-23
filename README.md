@@ -9,14 +9,15 @@ A fullstack Neovim setup built on [kickstart.nvim](https://github.com/nvim-lua/k
 - **Real line numbers**: absolute numbers, no relative mode
 - **No `~` filler**: clean end-of-buffer via `fillchars`
 - **25 themes on demand**: Catppuccin Frappe (default), Rose Pine Moon, Tokyo Night, Gruvbox Material, Everforest, Nord, OneDark, Kanagawa, Dracula, Cyberdream, Eldritch, Oxocarbon, Moonfly, Sonokai, Code Dark, VSCode, GitHub Dark, Nightfox, Material Darker, Nordic, Melange, Tokyo Dark, Ayu Dark, OneNord, Vesper — all dark, switch with `<leader>th`
-- **Completion**: `blink.cmp` with LSP, path, snippets and buffer sources
-- **LSP via Mason**: `vtsls`, `tailwindcss`, `html`, `cssls`, `pyright`, `lua_ls`, `bashls`, `jdtls` (Java) — no `sqls`
-- **Treesitter**: syntax + indent for JS/TS, HTML, CSS, Python, Java, SQL, JSON, Lua, Bash
-- **Workflow**: Telescope, Trouble, Flash, Harpoon, Oil, Yanky (history), Genghis, Zen Mode, WakaTime
-- **Autopairs**: `nvim-autopairs` auto-closes `{} [] () "" '' ``` + `nvim-ts-autotag` auto-closes tags `<> </>` in HTML/JSX/TSX/Vue
+- **Small, non-intrusive notifications**: compact `nvim-notify` (bottom-right, short timeout) + noice routes that silence noisy "written/yanked" messages.
+- **Completion**: `blink.cmp` (LSP, path, snippets, buffer) with rounded menu/docs/signature.
+- **LSP via Mason (fullstack)**: `vtsls` (JS/TS), `html`, `cssls`, `emmet`, `tailwindcss`, `eslint`, `jsonls`, `pyright` + `ruff`, `lua_ls`, `bashls`, `powershell_es`, `marksman` (Markdown), `yamlls`, `taplo` (TOML), `jdtls` (Java).
+- **Treesitter**: syntax + indent for JS/TS/TSX, HTML, CSS/SCSS, Python, Java, SQL, JSON/JSONC, YAML, TOML, XML, Lua, Bash, PowerShell, Markdown, Vim, regex, gitignore/diff.
+- **Workflow**: Telescope (files/grep/symbols/diagnostics), Trouble, Flash, Harpoon, Oil, Yanky (history), Genghis, Zen Mode, WakaTime.
+- **Editing**: autopairs + autotag, `Comment.nvim` (`gcc`/`gc`, TSX-aware), `mini.surround` (`sa`/`sd`/`sr`), `guess-indent`, `vim-matchup`.
 - **Git**: `gitsigns` (hunks with `]h`/`[h` and `<leader>g*`, see [Git hunks](#git-hunks)) + `rayso.nvim` for screenshots (`<leader>sc` in visual mode, no external binary)
 - **Statusline**: per-split `lualine` (each split gets its own, inactive ones dimmed, none in the tree) + orange active-window border (`colorful-winsep`) + `bufferline` + `nvim-notify`
-- **Format on save**: `conform.nvim` — `prettierd` (JS/TS/JSX/TSX/JSON/CSS/HTML), `ruff` (Python), `stylua` (Lua), `google-java-format` (Java); with LSP fallback (see [Format](#format))
+- **Format on save**: `conform.nvim` — `prettierd` (web/markdown/yaml/graphql), `ruff_format` (Python), `stylua` (Lua), `google-java-format` (Java), `shfmt` (sh/bash/zsh); with LSP fallback (see [Format](#format))
 - **In-buffer Markdown**: `render-markdown.nvim` renders it nicely, no browser needed
 - **Live server**: `live-preview.nvim` (`<leader>pv`) serves HTML with live reload (see [Live Server](#live-server))
 - **Terminal**: `<Esc>` exits to Normal mode, `<C-h/j/k/l>` moves between splits with `Navigator.nvim`
@@ -60,11 +61,16 @@ Leader is `<Space>`.
 
 | Keys | Action |
 |------|--------|
-| `<C-s>` | Save file |
+| `<C-s>` | Save file (normal/insert/visual) |
 | `<Esc>` | Clear search highlight |
 | `<leader>th` | Theme picker (25 themes) |
 | `<leader>z` | Zen Mode |
 | `<leader>nd` | Close/dismiss all notifications |
+| `<leader>cf` | Format buffer (conform, async) |
+| `<leader>cd` | Line diagnostics (float) |
+| `[d` / `]d` | Prev/next diagnostic |
+| `<leader>l` | Lazy (plugins) |
+| `<leader>cm` | Mason (LSP/tools) |
 
 > If a notification does not go away with `<leader>nd`, close it with `:NoiceDismiss`.
 
@@ -141,6 +147,20 @@ Flow: open with `:terminal`, press `<Esc>` to move with `hjkl` / `Ctrl-w`, press
 To **unpin a single file**: `<leader>h`, delete its line with `dd` and save with `:w` (it is not applied without `:w`). Note: `<leader>h` only opens/closes the menu, closing it that way does **not** save.
 
 Pinned slots show in the statusline as `󰐃 1○ 2● …` — `●` marks the slot of the current buffer.
+
+### Search / Telescope / Trouble
+
+| Keys | Action |
+|------|--------|
+| `<leader>ff` | Find files |
+| `<leader>fg` | Live grep (text) |
+| `<leader>fb` | Buffers |
+| `<leader>fo` | Recent files |
+| `<leader>fs` / `<leader>fS` | Document / workspace symbols |
+| `<leader>fd` | Diagnostics (buffer) |
+| `<leader>xx` / `<leader>xX` | Trouble diagnostics (workspace/buffer) |
+| `<leader>xs` | Trouble symbols |
+| `<leader>xq` | Trouble quickfix |
 
 ### Motion & files
 
