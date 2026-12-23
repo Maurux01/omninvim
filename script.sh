@@ -10,11 +10,15 @@
 
 set -euo pipefail
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-$0}")" && pwd)"
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/nvim"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/nvim"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/nvim"
 REPO_URL="${REPO_URL:-https://github.com/Maurux01/omninvim.git}"
 NO_SUDO=0
+UNINSTALL=0
+PURGE=0
 SOURCE_DIR=""
 TEMP_DIR=""
 WARNINGS=()
@@ -22,9 +26,13 @@ WARNINGS=()
 for arg in "$@"; do
     case "$arg" in
         --no-sudo) NO_SUDO=1 ;;
+        --uninstall) UNINSTALL=1 ;;
+        --purge) UNINSTALL=1; PURGE=1 ;;
         -h|--help)
-            echo "Uso: $0 [--no-sudo]"
-            echo "  --no-sudo  no actualiza el sistema ni instala paquetes con sudo"
+            echo "Uso: $0 [--no-sudo] [--uninstall] [--purge]"
+            echo "  --no-sudo    no actualiza el sistema ni instala paquetes con sudo"
+            echo "  --uninstall  elimina la config de omnivim (hace backup)"
+            echo "  --purge      como --uninstall, y también borra datos/cache de nvim"
             exit 0
             ;;
     esac
@@ -365,10 +373,39 @@ resolve_source() {
     if [ -f "$SCRIPT_DIR/init.lua" ] && [ -d "$SCRIPT_DIR/lua" ]; then
         SOURCE_DIR="$SCRIPT_DIR"
     else
+        if ! command -v git >/dev/null 2>&1; then
+            echo "ERROR: no hay git y no se detectaron los archivos locales. Instala git o clona el repo." >&2
+            return 1
+        fi
         TEMP_DIR="$(mktemp -d -t simplevim-install.XXXXXX)"
         echo "Clonando $REPO_URL en $TEMP_DIR ..."
         git clone --depth 1 "$REPO_URL" "$TEMP_DIR" || return 1
         SOURCE_DIR="$TEMP_DIR"
+    fi
+}
+
+uninstall_omnivim() {
+    echo "Uninstalling omnivim..."
+    local ts
+    ts="$(date +%Y%m%d_%H%M%S)"
+    if [ -d "$CONFIG_DIR" ]; then
+        local backup="$CONFIG_DIR.backup.uninstall.$ts"
+        mv "$CONFIG_DIR" "$backup"
+        echo "  ✓ config movida a backup: $backup"
+    else
+        echo "  - no existe $CONFIG_DIR"
+    fi
+    if [ "$PURGE" -eq 1 ]; then
+        for d in "$DATA_DIR" "$STATE_DIR" "$CACHE_DIR"; do
+            if [ -e "$d" ]; then
+                rm -rf -- "$d"
+                echo "  ✓ eliminado $d"
+            fi
+        done
+        echo "Purge completo (config + datos/cache de nvim)."
+    else
+        echo "Config eliminada (backup creado). Datos/cache de nvim se conservaron."
+        echo "Usa --purge para borrar también datos, state y cache."
     fi
 }
 
@@ -492,8 +529,14 @@ cleanup() {
 }
 
 main() {
+    if [ "$UNINSTALL" -eq 1 ]; then
+        uninstall_omnivim
+        cleanup
+        return 0
+    fi
+
     OS="$(detect_distro)"
-    echo "Starting simplevim smart installation... ($OS)"
+    echo "Starting omnivim smart installation... ($OS)"
 
     ensure_neovim
     update_system

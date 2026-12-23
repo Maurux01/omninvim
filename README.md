@@ -43,6 +43,21 @@ script.sh                Smart installer (Arch / Debian / Fedora)
 
 ## Installation
 
+### One-liner (curl)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Maurux01/omninvim/main/script.sh | bash
+```
+
+> Esto instala dependencias del sistema (puede pedir `sudo`), clona la config y la copia a `~/.config/nvim`.
+> Si no quieres que toque paquetes del sistema: agrega `--no-sudo` (requiere `nvim` 0.11.5+ y `git` ya instalados):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Maurux01/omninvim/main/script.sh | bash -s -- --no-sudo
+```
+
+### Manual (git clone)
+
 ```bash
 git clone https://github.com/Maurux01/omninvim.git
 cd omninvim
@@ -52,6 +67,22 @@ cd omninvim
 The script only installs what's missing (Neovim 0.11.5+, `rg`, `fd`, node, Mason servers, Treesitter parsers), backs up your old `~/.config/nvim`, and copies this config over. Re-running it just re-syncs.
 
 Open `nvim`, then `:Lazy` / `:Mason` to verify.
+
+## Uninstall (curl)
+
+Quita la config de omnivim (hace backup de `~/.config/nvim` antes de moverla):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Maurux01/omninvim/main/script.sh | bash -s -- --uninstall
+```
+
+Borrado completo (también elimina datos/cache de nvim: `~/.local/share/nvim`, `~/.local/state/nvim`, `~/.cache/nvim`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Maurux01/omninvim/main/script.sh | bash -s -- --purge
+```
+
+> Nota: esto NO desinstala paquetes del sistema (nvim/node/java/etc.) que el instalador haya agregado.
 
 ## Keymaps
 
