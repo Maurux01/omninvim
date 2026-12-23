@@ -511,7 +511,7 @@ verify_installation() {
 
     echo ""
     echo "Neovim config files:"
-    for file in init.lua lua/core/options.lua lua/core/keymaps.lua lua/core/treesitter.lua lua/plugins/dashboard.lua lua/plugins/lsp.lua lua/plugins/java.lua lua/plugins/ui.lua lua/plugins/workflow.lua lua/plugins/git.lua lua/plugins/explorer.lua lua/plugins/preview.lua lua/plugins/editing.lua; do
+    for file in init.lua lua/core/options.lua lua/core/keymaps.lua lua/core/treesitter.lua lua/plugins/dashboard.lua lua/plugins/lsp.lua lua/plugins/java.lua lua/plugins/ui.lua lua/plugins/workflow.lua lua/plugins/git.lua lua/plugins/explorer.lua lua/plugins/preview.lua lua/plugins/editing.lua lua/plugins/whichkey.lua; do
         if [ -f "$CONFIG_DIR/$file" ]; then
             echo "  ✓ $file ($(wc -l < "$CONFIG_DIR/$file") lines)"
         else

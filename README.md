@@ -38,6 +38,7 @@ lua/plugins/git.lua      gitsigns (hunk keymaps `<leader>g*`, `]h`/`[h`), rayso.
 lua/plugins/explorer.lua nvim-tree (right side, follows the active buffer)
 lua/plugins/editing.lua  nvim-autopairs ({} [] () "") + nvim-ts-autotag (<>)
 lua/plugins/preview.lua  render-markdown, live-preview
+lua/plugins/whichkey.lua which-key (popup de atajos al presionar <leader>)
 script.sh                Smart installer (Arch / Debian / Fedora)
 ```
 
