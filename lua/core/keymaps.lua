@@ -40,9 +40,9 @@ vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "Mover línea arriba", sil
 vim.keymap.set("v", "<", "<gv", { desc = "Indent left" })
 vim.keymap.set("v", ">", ">gv", { desc = "Indent right" })
 
--- Diagnósticos rápidos
-vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Diagnóstico anterior" })
-vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Diagnóstico siguiente" })
+-- Diagnósticos rápidos (API 0.11+; silencioso cuando no hay diagnósticos)
+vim.keymap.set("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, { desc = "Diagnóstico anterior" })
+vim.keymap.set("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, { desc = "Diagnóstico siguiente" })
 vim.keymap.set("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Diagnóstico (float)" })
 
 -- Formatear buffer

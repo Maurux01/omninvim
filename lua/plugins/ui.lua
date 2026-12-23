@@ -177,6 +177,14 @@ return {
           { filter = { event = "msg_show", find = "more lines" }, opts = { skip = true } },
           { filter = { event = "msg_show", find = "fewer lines" }, opts = { skip = true } },
           { filter = { event = "msg_show", find = "change;" }, opts = { skip = true } },
+          { filter = { event = "msg_show", find = "No information available" }, opts = { skip = true } },
+          -- Evitar popups de error por fallos de instalación automática (red/Mason)
+          { filter = { event = "notify", find = "mason%-tool%-installer" }, opts = { skip = true } },
+          { filter = { event = "notify", find = "Failed to install" }, opts = { skip = true } },
+          { filter = { event = "notify", find = "failed to install" }, opts = { skip = true } },
+          { filter = { event = "notify", find = ": installing$" }, opts = { skip = true } },
+          { filter = { event = "notify", find = ": updating$" }, opts = { skip = true } },
+          { filter = { event = "notify", find = "Error executing vim.schedule" }, view = "mini" },
         },
         views = {
           cmdline_popup = {

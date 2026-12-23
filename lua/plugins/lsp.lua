@@ -55,6 +55,16 @@ return {
         end,
       })
 
+      -- Diagnósticos: útiles pero discretos (sin spam de popups al escribir)
+      vim.diagnostic.config({
+        virtual_text = { spacing = 2, prefix = "●" },
+        signs = true,
+        underline = true,
+        update_in_insert = false,
+        severity_sort = true,
+        float = { border = "rounded", source = "if_many" },
+      })
+
       vim.lsp.config("vtsls", { capabilities = capabilities })
       vim.lsp.config("tailwindcss", { capabilities = capabilities })
       vim.lsp.config("html", {
@@ -118,8 +128,10 @@ return {
       }
 
       require("mason-lspconfig").setup({
-        ensure_installed = servers,
+        -- No auto-instalar en arranque: evita notificaciones de error si no hay red.
+        -- Instala con :Mason o con ./script.sh.
         automatic_enable = false,
+        automatic_installation = false,
       })
 
       vim.lsp.enable(servers)

@@ -3,6 +3,7 @@ return {
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     dependencies = { "mason-org/mason.nvim" },
+    cmd = { "MasonToolsInstall", "MasonToolsUpdate", "MasonToolsClean" },
     config = function()
       require("mason-tool-installer").setup({
         ensure_installed = {
@@ -15,6 +16,9 @@ return {
           "ruff",
           "shfmt",
         },
+        run_on_start = false, -- evita notificaciones de error en cada arranque (red/paquetes)
+        auto_update = false,
+        debounce_hours = 24,
       })
     end,
   },
