@@ -11,9 +11,9 @@ A fullstack Neovim setup built on [kickstart.nvim](https://github.com/nvim-lua/k
 - **25 themes on demand**: Catppuccin Frappe (default), Rose Pine Moon, Tokyo Night, Gruvbox Material, Everforest, Nord, OneDark, Kanagawa, Dracula, Cyberdream, Eldritch, Oxocarbon, Moonfly, Sonokai, Code Dark, VSCode, GitHub Dark, Nightfox, Material Darker, Nordic, Melange, Tokyo Dark, Ayu Dark, OneNord, Vesper — all dark, switch with `<leader>th`
 - **Small, non-intrusive notifications**: compact `nvim-notify` (bottom-right, short timeout) + noice routes that silence noisy "written/yanked" messages.
 - **Completion**: `blink.cmp` (LSP, path, snippets, buffer) with rounded menu/docs/signature.
-- **LSP via Mason (fullstack)**: `vtsls` (JS/TS), `html`, `cssls`, `emmet`, `tailwindcss`, `eslint`, `jsonls`, `pyright` + `ruff`, `lua_ls`, `bashls`, `powershell_es`, `marksman` (Markdown), `yamlls`, `taplo` (TOML), `jdtls` (Java).
+- **LSP via Mason (instalados por el script)**: Java (`jdtls`), JavaScript/TypeScript (`vtsls`), ESLint (`eslint`), Lua (`lua_ls`), Vimscript (`vimls`), Postgres/SQL (`postgres_lsp`, `sql_formatter`), Python (`pyright` + `ruff`), npm/JSON intellisense (`jsonls` + schemastore para `package.json`, `tsconfig.json`, `.eslintrc`), HTML/CSS (`html`, `cssls`, `emmet`, `tailwindcss`), Bash, PowerShell, Markdown, YAML, TOML.
 - **Treesitter**: syntax + indent for JS/TS/TSX, HTML, CSS/SCSS, Python, Java, SQL, JSON/JSONC, YAML, TOML, XML, Lua, Bash, PowerShell, Markdown, Vim, regex, gitignore/diff.
-- **Workflow**: Telescope (files/grep/symbols/diagnostics), Trouble, Flash, Harpoon, Oil, Yanky (history), Genghis, Zen Mode, WakaTime.
+- **Workflow**: Telescope (files/grep/symbols/diagnostics), Trouble, Flash, Harpoon, Oil, Yanky (history), Genghis, Zen Mode, WakaTime, **which-key** (aparece al presionar `<Espacio>` o `<leader>?`).
 - **Editing**: autopairs + autotag, `Comment.nvim` (`gcc`/`gc`, TSX-aware), `mini.surround` (`sa`/`sd`/`sr`), `guess-indent`, `vim-matchup`.
 - **Git**: `gitsigns` (hunks with `]h`/`[h` and `<leader>g*`, see [Git hunks](#git-hunks)) + `rayso.nvim` for screenshots (`<leader>sc` in visual mode, no external binary)
 - **Statusline**: per-split `lualine` (each split gets its own, inactive ones dimmed, none in the tree) + orange active-window border (`colorful-winsep`) + `bufferline` + `nvim-notify`
@@ -65,7 +65,7 @@ cd omninvim
 ./script.sh
 ```
 
-The script only installs what's missing (Neovim 0.11.5+, `rg`, `fd`, node, Mason servers, Treesitter parsers), backs up your old `~/.config/nvim`, and copies this config over. Re-running it just re-syncs.
+The script only installs what's missing (Neovim 0.11.5+, `rg`, `fd`, node, global `typescript`/`eslint`, Mason LSPs & formatters for Java/JS/TS/Lua/Vimscript/Postgres/Python, Treesitter parsers), backs up your old `~/.config/nvim`, and copies this config over. Re-running it just re-syncs.
 
 Open `nvim`, then `:Lazy` / `:Mason` to verify.
 
