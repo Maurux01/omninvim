@@ -207,7 +207,13 @@ return {
     ft = "java",
     dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
     config = function()
-      require("java").setup()
+      -- Evita descargas silenciosas (JDK/Spring Boot/debug adapter) al abrir
+      -- un archivo Java: usamos jdtls de Mason y el JDK del sistema.
+      require("java").setup({
+        spring_boot_tools = { enable = true, auto_install = false },
+        java_debug_adapter = { enable = true, auto_install = false },
+        jdk = { auto_install = false },
+      })
       vim.lsp.config("jdtls", { capabilities = require("blink.cmp").get_lsp_capabilities() })
       vim.lsp.enable("jdtls")
     end,
