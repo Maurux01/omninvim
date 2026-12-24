@@ -219,9 +219,18 @@ install_missing_npm_packages() {
 
     MISSING_NPM=()
 
+    # En modo --no-sudo instalamos en ~/.local (sin sudo) para que eslint y
+    # typescript estén disponibles igualmente para el LSP.
+    local npm_flags=(-g)
+    if [ "$(id -u)" -ne 0 ] && [ "$NO_SUDO" -eq 1 ]; then
+        export PATH="$HOME/.local/bin:$PATH"
+        npm_flags=(-g --prefix "$HOME/.local")
+    fi
+
     check_command ng || MISSING_NPM+=("@angular/cli")
-    npm list -g --depth=0 typescript >/dev/null 2>&1 || MISSING_NPM+=("typescript")
-    npm list -g --depth=0 ts-node >/dev/null 2>&1 || MISSING_NPM+=("ts-node")
+    npm list "${npm_flags[@]}" --depth=0 typescript >/dev/null 2>&1 || MISSING_NPM+=("typescript")
+    npm list "${npm_flags[@]}" --depth=0 ts-node >/dev/null 2>&1 || MISSING_NPM+=("ts-node")
+    npm list "${npm_flags[@]}" --depth=0 eslint >/dev/null 2>&1 || MISSING_NPM+=("eslint")
 
     if [ "${#MISSING_NPM[@]}" -eq 0 ]; then
         echo "All npm packages already installed!"
@@ -229,15 +238,8 @@ install_missing_npm_packages() {
     fi
 
     echo "Installing missing npm packages: ${MISSING_NPM[*]}"
-    if [ "$(id -u)" -eq 0 ]; then
-        npm install -g "${MISSING_NPM[@]}" || warn "fallo npm global"
-    elif [ "$NO_SUDO" -eq 1 ]; then
-        npm install -g "${MISSING_NPM[@]}" || warn "fallo npm global (modo --no-sudo)"
-    elif command -v sudo >/dev/null 2>&1; then
-        sudo npm install -g "${MISSING_NPM[@]}" || warn "fallo npm global"
-    else
-        npm install -g "${MISSING_NPM[@]}" || warn "fallo npm global"
-    fi
+    npm install "${npm_flags[@]}" "${MISSING_NPM[@]}" \
+        || warn "fallo npm global (revisa permisos o instala manualmente: npm i -g ${MISSING_NPM[*]})"
 }
 
 # 2c. python: solo lo faltante.
@@ -443,25 +445,88 @@ install_lazy_plugins() {
         || warn "fallo/timeout Lazy install (abre nvim y corre :Lazy para completarlo)."
 }
 
+# Mason registra jdtls apuntando a un snapshot de Eclipse que a veces se
+# elimina (404). Antes de instalar, apuntamos el registro local al snapshot
+# más reciente disponible para que `jdtls` se instale de verdad.
+patch_mason_jdtls_url() {
+    if [ -d "$DATA_DIR/mason/packages/jdtls" ] || [ -d "$HOME/.local/share/nvim/mason/packages/jdtls" ]; then
+        return 0
+    fi
+    local reg="$DATA_DIR/mason/registries/github/mason-org/mason-registry/registry.json"
+    if [ ! -f "$reg" ]; then
+        reg="$HOME/.local/share/nvim/mason/registries/github/mason-org/mason-registry/registry.json"
+    fi
+    [ -f "$reg" ] || return 0
+    command -v python3 >/dev/null 2>&1 || return 0
+
+    local listing
+    listing="$(curl -fsSL --max-time 20 "https://download.eclipse.org/jdtls/snapshots/" 2>/dev/null || true)"
+    [ -n "$listing" ] || return 0
+
+    python3 - "$reg" "$listing" <<'PYEOF'
+import json, re, sys, urllib.request
+reg, listing = sys.argv[1], sys.argv[2]
+names = sorted(set(re.findall(r'jdt-language-server-([0-9.]+-\d+)\.tar\.gz', listing)))
+if not names:
+    sys.exit(0)
+url = "https://download.eclipse.org/jdtls/snapshots/jdt-language-server-" + names[-1] + ".tar.gz"
+try:
+    req = urllib.request.Request(url, method="HEAD")
+    with urllib.request.urlopen(req, timeout=15) as r:
+        if r.status != 200:
+            sys.exit(0)
+except Exception:
+    sys.exit(0)
+
+try:
+    data = json.load(open(reg))
+    changed = False
+    for pkg in data:
+        if pkg.get("name") != "jdtls":
+            continue
+        src = pkg.get("source", {})
+        old_id = src.get("id", "")
+        if old_id.startswith("pkg:generic/eclipse/eclipse.jdt.ls@"):
+            src["id"] = "pkg:generic/eclipse/eclipse.jdt.ls@v" + names[-1].split("-")[0]
+        for dl in src.get("download", []):
+            files = dl.get("files", {})
+            if "jdtls.tar.gz" in files:
+                files["jdtls.tar.gz"] = url
+                changed = True
+    if changed:
+        with open(reg, "w") as f:
+            json.dump(data, f)
+        print("  ✓ jdtls apuntado a " + url.split("/")[-1])
+except Exception as e:
+    print("  AVISO: no se pudo actualizar URL de jdtls: " + str(e))
+PYEOF
+}
+
 # 4a. LSP/formatters via Mason (idempotente: Mason salta lo ya instalado).
 install_language_servers() {
     echo ""
     echo "Installing language servers & formatters via Mason..."
 
+    patch_mason_jdtls_url
+
     local pkgs=(
-        # Web / TS / JS
-        vtsls tailwindcss-language-server html-lsp emmet-language-server css-lsp
-        json-lsp eslint-lsp
+        # Java (Spring Boot)
+        jdtls java-test java-debug-adapter google-java-format
+        # JavaScript / TypeScript / Node / npm
+        vtsls eslint-lsp json-lsp tailwindcss-language-server html-lsp
+        emmet-language-server css-lsp
+        # Lua / Vimscript
+        lua-language-server vim-language-server stylua
         # Python
         pyright ruff
-        # Lua / Shell / PowerShell
-        lua-language-server bash-language-server powershell-editor-services shfmt
+        # Postgres / SQL
+        postgres-language-server sql-formatter
+        # Shell / PowerShell
+        bash-language-server powershell-editor-services shfmt
         # Docs / config
         marksman yaml-language-server taplo
-        # Java
-        jdtls java-test java-debug-adapter google-java-format
         # Formatters
-        prettierd stylua
+        prettierd
     )
     local all_there=1
     for p in "${pkgs[@]}"; do

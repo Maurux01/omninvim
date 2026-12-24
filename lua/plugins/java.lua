@@ -63,7 +63,7 @@ return {
       "javascript", "javascriptreact", "typescript", "typescriptreact",
       "json", "jsonc", "css", "scss", "html",
       "markdown", "yaml", "graphql",
-      "python", "lua",
+      "python", "lua", "sql",
       "sh", "bash", "zsh",
     },
     opts = {
@@ -83,6 +83,7 @@ return {
         graphql = { "prettierd", lsp_format = "fallback" },
         python = { "ruff_format" },
         lua = { "stylua" },
+        sql = { "sql_formatter", lsp_format = "fallback" },
         sh = { "shfmt" },
         bash = { "shfmt" },
         zsh = { "shfmt" },

@@ -42,6 +42,7 @@ return {
       "mason-org/mason.nvim",
       "mason-org/mason-lspconfig.nvim",
       "saghen/blink.cmp",
+      "b0o/schemastore.nvim", -- intellisense de package.json, tsconfig, .eslintrc, etc.
     },
     config = function()
       local capabilities = require("blink.cmp").get_lsp_capabilities()
@@ -65,7 +66,71 @@ return {
         float = { border = "rounded", source = "if_many" },
       })
 
-      vim.lsp.config("vtsls", { capabilities = capabilities })
+      -- JS/TS (Node, Vite, NestJS): intellisense de imports/módulos npm
+      vim.lsp.config("vtsls", {
+        capabilities = capabilities,
+        settings = {
+          javascript = {
+            suggest = { completeFunctionCalls = true },
+            updateImportsOnFileMove = { enabled = "always" },
+          },
+          typescript = {
+            suggest = { completeFunctionCalls = true },
+            updateImportsOnFileMove = { enabled = "always" },
+            preferences = {
+              importModuleSpecifier = "relative",
+              includeCompletionsForModuleExports = true,
+            },
+          },
+        },
+      })
+      -- ESLint: usa eslint global (instalado por script.sh) o el del proyecto
+      local npm_roots = vim.fn.systemlist("npm root -g 2>/dev/null") or {}
+      local home_npm = vim.env.HOME and (vim.env.HOME .. "/.local/lib/node_modules") or nil
+      local eslint_node_paths = {}
+      for _, p in ipairs({ home_npm, (npm_roots[1] or "") }) do
+        if p ~= "" and p ~= nil and vim.isdirectory(p) then
+          eslint_node_paths[#eslint_node_paths + 1] = p
+        end
+      end
+      vim.lsp.config("eslint", {
+        capabilities = capabilities,
+        settings = {
+          eslint = {
+            nodePath = #eslint_node_paths > 0 and eslint_node_paths or nil,
+            lintTask = { enable = true },
+            workingDirectory = { mode = "auto" },
+          },
+        },
+      })
+      -- JSON con schemas: autocompletado en package.json / npm / tsconfig / eslint
+      vim.lsp.config("jsonls", {
+        capabilities = capabilities,
+        settings = {
+          json = {
+            schemas = require("schemastore").json.schemas(),
+            validate = { enable = true },
+          },
+        },
+      })
+      -- Postgres / SQL
+      vim.lsp.config("postgres_lsp", {
+        capabilities = capabilities,
+        root_markers = { "postgres-language-server.jsonc", ".git", "package.json", "pyproject.toml" },
+        workspace_required = false,
+      })
+      -- Vimscript / Lua de Neovim
+      vim.lsp.config("vimls", {
+        capabilities = capabilities,
+        init_options = {
+          isNeovim = true,
+          vimruntime = vim.env.VIMRUNTIME or "",
+          runtimepath = vim.o.runtimepath,
+          diagnostic = { enable = true },
+          indexes = { runtimepath = true, gap = 100, count = 3 },
+          suggest = { fromVimruntime = true, fromRuntimepath = true },
+        },
+      })
       vim.lsp.config("tailwindcss", { capabilities = capabilities })
       vim.lsp.config("html", {
         capabilities = capabilities,
@@ -90,8 +155,6 @@ return {
         },
       })
       vim.lsp.config("cssls", { capabilities = capabilities })
-      vim.lsp.config("jsonls", { capabilities = capabilities })
-      vim.lsp.config("eslint", { capabilities = capabilities })
       vim.lsp.config("marksman", { capabilities = capabilities })
       vim.lsp.config("yamlls", { capabilities = capabilities })
       vim.lsp.config("taplo", { capabilities = capabilities })
@@ -117,6 +180,8 @@ return {
         "cssls",
         "jsonls",
         "eslint",
+        "postgres_lsp",
+        "vimls",
         "marksman",
         "yamlls",
         "taplo",
