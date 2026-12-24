@@ -459,13 +459,18 @@ patch_mason_jdtls_url() {
     [ -f "$reg" ] || return 0
     command -v python3 >/dev/null 2>&1 || return 0
 
-    local listing
-    listing="$(curl -fsSL --max-time 20 "https://download.eclipse.org/jdtls/snapshots/" 2>/dev/null || true)"
-    [ -n "$listing" ] || return 0
+    local list_file
+    list_file="$(mktemp)"
+    curl -fsSL --max-time 20 "https://download.eclipse.org/jdtls/snapshots/" -o "$list_file" 2>/dev/null || true
+    if [ ! -s "$list_file" ]; then
+        rm -f "$list_file"
+        return 0
+    fi
 
-    python3 - "$reg" "$listing" <<'PYEOF'
+    python3 - "$reg" "$list_file" <<'PYEOF'
 import json, re, sys, urllib.request
-reg, listing = sys.argv[1], sys.argv[2]
+reg, list_file = sys.argv[1], sys.argv[2]
+listing = open(list_file, errors="ignore").read()
 names = sorted(set(re.findall(r'jdt-language-server-([0-9.]+-\d+)\.tar\.gz', listing)))
 if not names:
     sys.exit(0)
@@ -500,6 +505,7 @@ try:
 except Exception as e:
     print("  AVISO: no se pudo actualizar URL de jdtls: " + str(e))
 PYEOF
+    rm -f "$list_file"
 }
 
 # 4a. LSP/formatters via Mason (idempotente: Mason salta lo ya instalado).
