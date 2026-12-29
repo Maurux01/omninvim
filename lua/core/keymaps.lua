@@ -79,6 +79,7 @@ end, { desc = "Formatear buffer" })
 -- Utilidades
 vim.keymap.set("n", "<leader>l", "<cmd>Lazy<CR>", { desc = "Lazy" })
 vim.keymap.set("n", "<leader>cm", "<cmd>Mason<CR>", { desc = "Mason" })
+vim.keymap.set("n", "<leader>li", "<cmd>LspInfo<CR>", { desc = "LSP info" })
 
 vim.keymap.set("n", "<S-h>", "<cmd>BufferLineCyclePrev<CR>", { desc = "Prev Buffer" })
 vim.keymap.set("n", "<S-l>", "<cmd>BufferLineCycleNext<CR>", { desc = "Next Buffer" })
