@@ -18,6 +18,7 @@ return {
   {
     "saghen/blink.cmp",
     version = "*",
+    event = { "InsertEnter", "CmdlineEnter" },
     dependencies = { "rafamadriz/friendly-snippets" },
     opts = {
       keymap = {
@@ -38,6 +39,7 @@ return {
   },
   {
     "neovim/nvim-lspconfig",
+    event = { "BufReadPre", "BufNewFile" },
     dependencies = {
       "mason-org/mason.nvim",
       "mason-org/mason-lspconfig.nvim",
@@ -89,7 +91,7 @@ return {
       local home_npm = vim.env.HOME and (vim.env.HOME .. "/.local/lib/node_modules") or nil
       local eslint_node_paths = {}
       for _, p in ipairs({ home_npm, (npm_roots[1] or "") }) do
-        if p ~= "" and p ~= nil and vim.isdirectory(p) then
+        if p ~= "" and p ~= nil and vim.fn.isdirectory(p) == 1 then
           eslint_node_paths[#eslint_node_paths + 1] = p
         end
       end
@@ -171,6 +173,8 @@ return {
           },
         },
       })
+      -- Java (jdtls instalado por Mason/script.sh)
+      vim.lsp.config("jdtls", { capabilities = capabilities })
 
       local servers = {
         "vtsls",
@@ -190,6 +194,7 @@ return {
         "lua_ls",
         "bashls",
         "powershell_es",
+        "jdtls",
       }
 
       require("mason-lspconfig").setup({
@@ -200,22 +205,6 @@ return {
       })
 
       vim.lsp.enable(servers)
-    end,
-  },
-  {
-    "nvim-java/nvim-java",
-    ft = "java",
-    dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
-    config = function()
-      -- Evita descargas silenciosas (JDK/Spring Boot/debug adapter) al abrir
-      -- un archivo Java: usamos jdtls de Mason y el JDK del sistema.
-      require("java").setup({
-        spring_boot_tools = { enable = true, auto_install = false },
-        java_debug_adapter = { enable = true, auto_install = false },
-        jdk = { auto_install = false },
-      })
-      vim.lsp.config("jdtls", { capabilities = require("blink.cmp").get_lsp_capabilities() })
-      vim.lsp.enable("jdtls")
     end,
   },
   {

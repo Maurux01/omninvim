@@ -468,20 +468,56 @@ patch_mason_jdtls_url() {
     fi
 
     python3 - "$reg" "$list_file" <<'PYEOF'
-import json, re, sys, urllib.request
+import json, re, sys, urllib.request, subprocess, shutil
 reg, list_file = sys.argv[1], sys.argv[2]
 listing = open(list_file, errors="ignore").read()
 names = sorted(set(re.findall(r'jdt-language-server-([0-9.]+-\d+)\.tar\.gz', listing)))
-if not names:
+
+# Elegir snapshot compatible con el Java instalado (jdtls 1.65+ requiere Java 25).
+java_major = 0
+java = shutil.which("java")
+if java:
+    try:
+        out = subprocess.check_output([java, "-version"], stderr=subprocess.STDOUT, text=True, timeout=10)
+        m = re.search(r'version "(\d+)', out) or re.search(r'openjdk (\d+)', out)
+        if m:
+            java_major = int(m.group(1))
+    except Exception:
+        pass
+
+pick = None
+# Preferir la última versión compatible; 1.54.0 funciona con Java 21.
+if java_major and java_major < 25:
+    # buscar <= 1.54.x entre snapshots disponibles, si no usar 1.54.0 conocido
+    for n in reversed(names):
+        ver = n.split("-")[0]
+        parts = ver.split(".")
+        try:
+            major_minor = (int(parts[0]), int(parts[1]))
+        except Exception:
+            continue
+        if major_minor <= (1, 54):
+            pick = n
+            break
+    if not pick:
+        pick = "1.54.0-202511261751"
+else:
+    if names:
+        pick = names[-1]
+
+if not pick:
     sys.exit(0)
-url = "https://download.eclipse.org/jdtls/snapshots/jdt-language-server-" + names[-1] + ".tar.gz"
+
+url = "https://download.eclipse.org/jdtls/snapshots/jdt-language-server-" + pick + ".tar.gz"
 try:
     req = urllib.request.Request(url, method="HEAD")
     with urllib.request.urlopen(req, timeout=15) as r:
-        if r.status != 200:
+        if r.status not in (200, 301, 302):
             sys.exit(0)
 except Exception:
-    sys.exit(0)
+    # El snapshot conocido puede seguir existiendo aunque el listado falle
+    if pick != "1.54.0-202511261751":
+        sys.exit(0)
 
 try:
     data = json.load(open(reg))
@@ -492,7 +528,7 @@ try:
         src = pkg.get("source", {})
         old_id = src.get("id", "")
         if old_id.startswith("pkg:generic/eclipse/eclipse.jdt.ls@"):
-            src["id"] = "pkg:generic/eclipse/eclipse.jdt.ls@v" + names[-1].split("-")[0]
+            src["id"] = "pkg:generic/eclipse/eclipse.jdt.ls@v" + pick.split("-")[0]
         for dl in src.get("download", []):
             files = dl.get("files", {})
             if "jdtls.tar.gz" in files:
@@ -501,7 +537,7 @@ try:
     if changed:
         with open(reg, "w") as f:
             json.dump(data, f)
-        print("  ✓ jdtls apuntado a " + url.split("/")[-1])
+        print("  ✓ jdtls apuntado a " + url.split("/")[-1] + " (java " + (str(java_major) if java_major else "?") + ")")
 except Exception as e:
     print("  AVISO: no se pudo actualizar URL de jdtls: " + str(e))
 PYEOF

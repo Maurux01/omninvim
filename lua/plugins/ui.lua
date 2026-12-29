@@ -8,63 +8,37 @@ return {
       vim.cmd.colorscheme("catppuccin")
     end,
   },
-  { "rose-pine/neovim", name = "rose-pine", priority = 1000, config = function() require("rose-pine").setup({ variant =
-    "moon" }) end },
-  { "folke/tokyonight.nvim", priority = 1000, config = function() require("tokyonight").setup({ style = "night", transparent = true }) end },
-  { "sainnhe/gruvbox-material", priority = 1000, config = function() vim.g.gruvbox_material_background = "soft" end },
-  { "sainnhe/everforest", priority = 1000, config = function() vim.g.everforest_background = "soft" end },
-  { "gbprod/nord.nvim", priority = 1000, config = function() require("nord").setup({ transparent = true }) end },
-  { "navarasu/onedark.nvim", priority = 1000, config = function() require("onedark").setup({ style = "darker", transparent = true }) end },
-  { "rebelot/kanagawa.nvim", priority = 1000, config = function() require("kanagawa").setup({ theme = "wave", transparent = true }) end },
-  { "Mofiqul/dracula.nvim", priority = 1000 },
-  { "scottmckendry/cyberdream.nvim", priority = 1000 },
-  { "eldritch-theme/eldritch.nvim", priority = 1000 },
-  { "nyoom-engineering/oxocarbon.nvim", priority = 1000 },
-  { "bluz71/vim-moonfly-colors", priority = 1000, name = "moonfly" },
-  { "sainnhe/sonokai", priority = 1000 },
-  { "tomasiser/vim-code-dark", priority = 1000 },
-  { "Mofiqul/vscode.nvim", priority = 1000, name = "vscode" },
-  { "projekt0n/github-nvim-theme", priority = 1000, name = "github-theme" },
-  { "EdenEast/nightfox.nvim", priority = 1000 },
-  { "marko-cerovac/material.nvim", priority = 1000, config = function() vim.g.material_style = "darker" end },
-  { "AlexvZyl/nordic.nvim", priority = 1000, name = "nordic" },
-  { "savq/melange-nvim", priority = 1000, name = "melange" },
-  { "tiagovla/tokyodark.nvim", priority = 1000 },
-  { "Shatur/neovim-ayu", priority = 1000, name = "ayu", config = function() vim.g.ayucolor = "dark" end },
-  { "rmehri01/onenord.nvim", priority = 1000, name = "onenord" },
-  { "datsfilipe/vesper.nvim", priority = 1000, name = "vesper" },
+  { "rose-pine/neovim", name = "rose-pine", lazy = true, config = function() require("rose-pine").setup({ variant = "moon" }) end },
+  { "folke/tokyonight.nvim", lazy = true, config = function() require("tokyonight").setup({ style = "night", transparent = true }) end },
+  { "sainnhe/gruvbox-material", lazy = true, config = function() vim.g.gruvbox_material_background = "soft" end },
+  { "sainnhe/everforest", lazy = true, config = function() vim.g.everforest_background = "soft" end },
+  { "gbprod/nord.nvim", lazy = true, config = function() require("nord").setup({ transparent = true }) end },
+  { "navarasu/onedark.nvim", lazy = true, config = function() require("onedark").setup({ style = "darker", transparent = true }) end },
+  { "rebelot/kanagawa.nvim", lazy = true, config = function() require("kanagawa").setup({ theme = "wave", transparent = true }) end },
+  { "Mofiqul/dracula.nvim", lazy = true },
+  { "scottmckendry/cyberdream.nvim", lazy = true },
+  { "eldritch-theme/eldritch.nvim", lazy = true },
+  { "nyoom-engineering/oxocarbon.nvim", lazy = true },
+  { "bluz71/vim-moonfly-colors", lazy = true, name = "moonfly" },
+  { "sainnhe/sonokai", lazy = true },
+  { "tomasiser/vim-code-dark", lazy = true },
+  { "Mofiqul/vscode.nvim", lazy = true, name = "vscode" },
+  { "projekt0n/github-nvim-theme", lazy = true, name = "github-theme" },
+  { "EdenEast/nightfox.nvim", lazy = true },
+  { "marko-cerovac/material.nvim", lazy = true, config = function() vim.g.material_style = "darker" end },
+  { "AlexvZyl/nordic.nvim", lazy = true, name = "nordic" },
+  { "savq/melange-nvim", lazy = true, name = "melange" },
+  { "tiagovla/tokyodark.nvim", lazy = true },
+  { "Shatur/neovim-ayu", lazy = true, name = "ayu", config = function() vim.g.ayucolor = "dark" end },
+  { "rmehri01/onenord.nvim", lazy = true, name = "onenord" },
+  { "datsfilipe/vesper.nvim", lazy = true, name = "vesper" },
 
   { "HiPhish/rainbow-delimiters.nvim", event = "BufReadPost" },
   { "lukas-reineke/indent-blankline.nvim", main = "ibl", event = "BufReadPost", opts = { scope = { enabled = false }, indent = { char = "│" } } },
   {
-    "sphamba/smear-cursor.nvim",
-    event = "VeryLazy",
-    opts = {
-      stiffness = 0.8,
-      trailing_stiffness = 0.6,
-      trailing_exponent = 2,
-      distance_stop_animating = 0.5,
-      hide_target_hack = true,
-      time_interval = 7,
-    },
-  },
-  { "mawkler/modicator.nvim", event = "ModeChanged", opts = {} },
-  {
-    -- Pinta el borde de la ventana ACTIVA (Neovim solo tiene WinSeparator,
-    -- sin variante NC, así que sin esto todos los splits se ven iguales).
-    "nvim-zh/colorful-winsep.nvim",
-    event = { "WinNew" },
-    config = function()
-      require("colorful-winsep").setup({
-        highlight = "#fab387",
-        animate = { enabled = false },
-        indicator_for_2wins = { position = "center" },
-      })
-    end,
-  },
-  {
     "nvim-lualine/lualine.nvim",
-    dependencies = { "nvim-tree/nvim-web-devicons", "ThePrimeagen/harpoon" },
+    event = "VeryLazy",
+    dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
       -- Dots for Harpoon slots: ● = current buffer is pinned, ○ = other pins
       local function harpoon_marks()
@@ -109,36 +83,42 @@ return {
       })
     end,
   },
-  { "akinsho/bufferline.nvim", dependencies = "nvim-tree/nvim-web-devicons", config = function() require("bufferline")
-        .setup({
-          options = {
-            -- El tree no es un buffer: reserva su espacio y no lo muestra como tab.
-            offsets = {
-              { filetype = "NvimTree", text = "File Explorer", highlight = "Directory", separator = true },
-            },
-            custom_filter = function(bufnr)
-              return vim.bo[bufnr].filetype ~= "NvimTree"
-            end,
-          },
-        }) end },
-  { "rcarriga/nvim-notify", config = function()
-    local notify = require("notify")
-    notify.setup({
-      stages = "fade",
-      render = "compact",
-      timeout = 2000,
-      max_width = 52,
-      max_height = 5,
-      top_down = false,
-      minimum_width = 20,
-      fps = 60,
-    })
-    vim.notify = notify
-    vim.keymap.set("n", "<leader>nd", function()
-      notify.dismiss({ silent = true, pending = true })
-      pcall(vim.cmd, "NoiceDismiss")
-    end, { desc = "Descartar notificaciones" })
-  end },
+  {
+    "akinsho/bufferline.nvim",
+    event = "VeryLazy",
+    dependencies = "nvim-tree/nvim-web-devicons",
+    opts = {
+      options = {
+        -- El tree no es un buffer: reserva su espacio y no lo muestra como tab.
+        offsets = {
+          { filetype = "NvimTree", text = "File Explorer", highlight = "Directory", separator = true },
+        },
+        custom_filter = function(bufnr)
+          return vim.bo[bufnr].filetype ~= "NvimTree"
+        end,
+      },
+    },
+  },
+  {
+    "rcarriga/nvim-notify",
+    keys = {
+      { "<leader>nd", function() require("notify").dismiss({ silent = true, pending = true }); pcall(vim.cmd, "NoiceDismiss") end, desc = "Descartar notificaciones" },
+    },
+    config = function()
+      local notify = require("notify")
+      notify.setup({
+        stages = "fade",
+        render = "compact",
+        timeout = 1800,
+        max_width = 50,
+        max_height = 4,
+        top_down = false,
+        minimum_width = 20,
+        fps = 30,
+      })
+      vim.notify = notify
+    end,
+  },
   { "folke/zen-mode.nvim", cmd = "ZenMode", opts = { window = { width = 120 } } },
   {
     "folke/noice.nvim",
@@ -153,7 +133,7 @@ return {
         popupmenu = { enabled = true },
         messages = { enabled = true, view = "notify", view_error = "notify", view_warn = "notify" },
         lsp = {
-          progress = { enabled = true },
+          progress = { enabled = false },
           override = {
             ["vim.lsp.util.convert_input_to_markdown_lines"] = true,
             ["vim.lsp.util.stylize_markdown"] = true,

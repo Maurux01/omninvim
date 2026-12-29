@@ -1,28 +1,6 @@
 return {
-  -- Asegura herramientas Java en Mason (LSP + debug + test + formato).
-  {
-    "WhoIsSethDaniel/mason-tool-installer.nvim",
-    dependencies = { "mason-org/mason.nvim" },
-    cmd = { "MasonToolsInstall", "MasonToolsUpdate", "MasonToolsClean" },
-    config = function()
-      require("mason-tool-installer").setup({
-        ensure_installed = {
-          "jdtls",
-          "java-test",
-          "java-debug-adapter",
-          "google-java-format",
-          "prettierd",
-          "stylua",
-          "ruff",
-          "shfmt",
-        },
-        run_on_start = false, -- evita notificaciones de error en cada arranque (red/paquetes)
-        auto_update = false,
-        debounce_hours = 24,
-      })
-    end,
-  },
-  -- Debug: nvim-dap + UI (nvim-java lo usa para :JavaTest --debug, etc.)
+  -- Mason ya instala jdtls/java-debug-adapter/java-test por script.sh.
+  -- El LSP de Java se configura en lua/plugins/lsp.lua (sin nvim-java pesado).
   {
     "mfussenegger/nvim-dap",
     keys = {
@@ -38,34 +16,23 @@ return {
   {
     "rcarriga/nvim-dap-ui",
     dependencies = { "mfussenegger/nvim-dap", "nvim-neotest/nvim-nio" },
+    keys = { { "<leader>du", function() require("dapui").toggle() end, desc = "Debug: UI" } },
     config = function()
       local dapui = require("dapui")
       dapui.setup()
       local dap = require("dap")
-      dap.listeners.after.event_initialized["dapui_config"] = function()
-        dapui.open()
-      end
-      dap.listeners.before.event_terminated["dapui_config"] = function()
-        dapui.close()
-      end
-      dap.listeners.before.event_exited["dapui_config"] = function()
-        dapui.close()
-      end
+      dap.listeners.after.event_initialized["dapui_config"] = function() dapui.open() end
+      dap.listeners.before.event_terminated["dapui_config"] = function() dapui.close() end
+      dap.listeners.before.event_exited["dapui_config"] = function() dapui.close() end
     end,
   },
   -- Formato multi-lenguaje (conform.nvim, format on save).
-  -- prettierd/stylua/ruff los instala mason-tool-installer; si un
+  -- prettierd/stylua/ruff/sql-formatter los instala Mason/script.sh; si un
   -- binario falta, se usa el LSP como fallback (lsp_format).
   {
     "stevearc/conform.nvim",
-    ft = {
-      "java",
-      "javascript", "javascriptreact", "typescript", "typescriptreact",
-      "json", "jsonc", "css", "scss", "html",
-      "markdown", "yaml", "graphql",
-      "python", "lua", "sql",
-      "sh", "bash", "zsh",
-    },
+    event = "BufWritePre",
+    cmd = { "ConformInfo" },
     opts = {
       formatters_by_ft = {
         java = { "google-java-format", lsp_format = "fallback" },

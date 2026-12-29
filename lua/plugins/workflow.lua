@@ -56,12 +56,21 @@ return {
     "ThePrimeagen/harpoon",
     branch = "harpoon2",
     dependencies = { "nvim-lua/plenary.nvim" },
+    keys = {
+      { "<leader>ha", function() require("harpoon"):list():add() end, desc = "Harpoon add" },
+      { "<leader>hh", function() local h=require("harpoon"); h.ui:toggle_quick_menu(h:list()) end, desc = "Harpoon menu" },
+      { "<leader>1", function() require("harpoon"):list():select(1) end, desc = "Harpoon 1" },
+      { "<leader>2", function() require("harpoon"):list():select(2) end, desc = "Harpoon 2" },
+      { "<leader>3", function() require("harpoon"):list():select(3) end, desc = "Harpoon 3" },
+      { "<leader>4", function() require("harpoon"):list():select(4) end, desc = "Harpoon 4" },
+    },
     config = function()
       require("harpoon"):setup()
     end,
   },
   {
     "stevearc/oil.nvim",
+    cmd = "Oil",
     dependencies = { "nvim-tree/nvim-web-devicons" },
     keys = {
       -- Oil abre el directorio COMO UN BUFFER: editas, creas y
@@ -79,67 +88,38 @@ return {
   },
   {
     "numToStr/Navigator.nvim",
-    config = function()
-      require("Navigator").setup()
-    end,
+    keys = {
+      { "<C-h>", function() require("Navigator").left() end, desc = "Nav left" },
+      { "<C-j>", function() require("Navigator").down() end, desc = "Nav down" },
+      { "<C-k>", function() require("Navigator").up() end, desc = "Nav up" },
+      { "<C-l>", function() require("Navigator").right() end, desc = "Nav right" },
+    },
+    opts = {},
   },
   {
     "gbprod/yanky.nvim",
-    dependencies = { "nvim-telescope/telescope.nvim" },
-    config = function()
-      require("yanky").setup({
-        ring = {
-          history_length = 100,
-          storage_path = vim.fn.stdpath("data") .. "/yanky",
-        },
-      })
-
-      vim.keymap.set({ "n", "x" }, "y", "<Plug>(YankyYank)", { desc = "Yank" })
-      vim.keymap.set({ "n", "x" }, "p", "<Plug>(YankyPutAfter)", { desc = "Paste After" })
-      vim.keymap.set({ "n", "x" }, "P", "<Plug>(YankyPutBefore)", { desc = "Paste Before" })
-
-      vim.keymap.set("n", "<C-p>", "<Plug>(YankyCycleForward)", { desc = "Yanky cycle forward" })
-      vim.keymap.set("n", "<C-n>", "<Plug>(YankyCycleBackward)", { desc = "Yanky cycle backward" })
-      vim.keymap.set("n", "<leader>yh", "<cmd>YankyRingHistory<CR>", { desc = "Yank history" })
-    end,
+    event = "BufReadPost",
+    opts = {
+      ring = { history_length = 60, storage = "shada" },
+      highlight = { timer = 120 },
+    },
+    keys = {
+      { "y", "<Plug>(YankyYank)", mode = { "n", "x" }, desc = "Yank" },
+      { "p", "<Plug>(YankyPutAfter)", mode = { "n", "x" }, desc = "Paste After" },
+      { "P", "<Plug>(YankyPutBefore)", mode = { "n", "x" }, desc = "Paste Before" },
+      { "<C-p>", "<Plug>(YankyCycleForward)", desc = "Yanky cycle forward" },
+      { "<C-n>", "<Plug>(YankyCycleBackward)", desc = "Yanky cycle backward" },
+      { "<leader>yh", "<cmd>YankyRingHistory<CR>", desc = "Yank history" },
+    },
   },
   {
     "chrisgrieser/nvim-genghis",
     dependencies = { "stevearc/dressing.nvim" },
-    config = function()
-      local genghis = require("genghis")
-
-      vim.keymap.set(
-        "n",
-        "<leader>fn",
-        genghis.createNewFile,
-        { desc = "New File" }
-      )
-
-      vim.keymap.set(
-        "n",
-        "<leader>fr",
-        genghis.renameFile,
-        { desc = "Rename File" }
-      )
-
-      vim.keymap.set(
-        "n",
-        "<leader>fm",
-        genghis.moveAndRenameFile,
-        { desc = "Move File" }
-      )
-
-      vim.keymap.set(
-        "n",
-        "<leader>fD",
-        genghis.trashFile,
-        { desc = "Trash File" }
-      )
-    end,
-  },
-  {
-    "wakatime/vim-wakatime",
-    event = "VeryLazy",
+    keys = {
+      { "<leader>fn", function() require("genghis").createNewFile() end, desc = "New File" },
+      { "<leader>fr", function() require("genghis").renameFile() end, desc = "Rename File" },
+      { "<leader>fm", function() require("genghis").moveAndRenameFile() end, desc = "Move File" },
+      { "<leader>fD", function() require("genghis").trashFile() end, desc = "Trash File" },
+    },
   },
 }
