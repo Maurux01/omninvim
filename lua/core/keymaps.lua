@@ -18,6 +18,32 @@ vim.keymap.set("t", "<C-l>", [[<C-\><C-n><cmd>NavigatorRight<CR>]], { desc = "Wi
 vim.keymap.set("t", "<C-j>", [[<C-\><C-n><cmd>NavigatorDown<CR>]], { desc = "Window Down" })
 vim.keymap.set("t", "<C-k>", [[<C-\><C-n><cmd>NavigatorUp<CR>]], { desc = "Window Up" })
 
+-- Toggle terminal (abajo, reutiliza el mismo buffer)
+local term_buf, term_win
+local function toggle_terminal()
+  if term_win and vim.api.nvim_win_is_valid(term_win) then
+    vim.api.nvim_win_hide(term_win)
+    term_win = nil
+    return
+  end
+  vim.cmd("botright split")
+  vim.cmd("resize 12")
+  if term_buf and vim.api.nvim_buf_is_valid(term_buf) then
+    vim.api.nvim_win_set_buf(0, term_buf)
+  else
+    vim.cmd("terminal")
+    term_buf = vim.api.nvim_get_current_buf()
+    vim.bo[term_buf].buflisted = false
+  end
+  term_win = vim.api.nvim_get_current_win()
+  vim.cmd("startinsert")
+end
+vim.keymap.set("n", "<leader>tt", toggle_terminal, { desc = "Terminal (toggle)" })
+vim.keymap.set("t", "<leader>tt", function()
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-\\><C-n>", true, false, true), "n", false)
+  toggle_terminal()
+end, { desc = "Terminal (toggle)" })
+
 vim.keymap.set("n", "<leader>a", function() require("harpoon"):list():add() end, { desc = "Harpoon Add" })
 vim.keymap.set("n", "<leader>h", function() require("harpoon").ui:toggle_quick_menu(require("harpoon"):list()) end, { desc = "Harpoon Menu" })
 vim.keymap.set("n", "<leader>H", function() require("harpoon"):list():clear() end, { desc = "Harpoon Clear All" })
