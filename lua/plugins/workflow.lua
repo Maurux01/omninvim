@@ -57,8 +57,9 @@ return {
     branch = "harpoon2",
     dependencies = { "nvim-lua/plenary.nvim" },
     keys = {
-      { "<leader>ha", function() require("harpoon"):list():add() end, desc = "Harpoon add" },
-      { "<leader>hh", function() local h=require("harpoon"); h.ui:toggle_quick_menu(h:list()) end, desc = "Harpoon menu" },
+      { "<leader>a", function() require("harpoon"):list():add() end, desc = "Harpoon Add" },
+      { "<leader>h", function() local h = require("harpoon"); h.ui:toggle_quick_menu(h:list()) end, desc = "Harpoon Menu" },
+      { "<leader>H", function() require("harpoon"):list():clear() end, desc = "Harpoon Clear All" },
       { "<leader>1", function() require("harpoon"):list():select(1) end, desc = "Harpoon 1" },
       { "<leader>2", function() require("harpoon"):list():select(2) end, desc = "Harpoon 2" },
       { "<leader>3", function() require("harpoon"):list():select(3) end, desc = "Harpoon 3" },

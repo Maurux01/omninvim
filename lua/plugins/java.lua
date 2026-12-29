@@ -12,6 +12,19 @@ return {
       { "<leader>dr", function() require("dap").repl.toggle() end, desc = "Debug: repl" },
       { "<leader>dt", function() require("dap").terminate() end, desc = "Debug: terminate" },
     },
+    config = function()
+      local dap = require("dap")
+      -- Java: attach a un proceso con debug port (ej: mvnDebug, gradle --debug-jvm)
+      dap.configurations.java = dap.configurations.java or {
+        {
+          type = "java",
+          request = "attach",
+          name = "Attach JVM (localhost:5005)",
+          hostName = "127.0.0.1",
+          port = 5005,
+        },
+      }
+    end,
   },
   {
     "rcarriga/nvim-dap-ui",

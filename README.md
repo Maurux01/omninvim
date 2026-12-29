@@ -8,19 +8,19 @@ A fullstack Neovim setup built on [kickstart.nvim](https://github.com/nvim-lua/k
 - **Floating command line**: `noice.nvim` popup (`:` floats centered, `lualine` stays glued to the bottom)
 - **Real line numbers**: absolute numbers, no relative mode
 - **No `~` filler**: clean end-of-buffer via `fillchars`
-- **25 themes on demand**: Catppuccin Frappe (default), Rose Pine Moon, Tokyo Night, Gruvbox Material, Everforest, Nord, OneDark, Kanagawa, Dracula, Cyberdream, Eldritch, Oxocarbon, Moonfly, Sonokai, Code Dark, VSCode, GitHub Dark, Nightfox, Material Darker, Nordic, Melange, Tokyo Dark, Ayu Dark, OneNord, Vesper — all dark, switch with `<leader>th`
+- **25 temas** (Catppuccin Frappe por defecto). Cambia con `<leader>th` y el tema elegido se guarda/restaura al reiniciar
 - **Small, non-intrusive notifications**: compact `nvim-notify` (bottom-right, short timeout) + noice routes that silence noisy "written/yanked" messages.
 - **Completion**: `blink.cmp` (LSP, path, snippets, buffer) with rounded menu/docs/signature.
 - **LSP via Mason (instalados por el script)**: Java (`jdtls`), JavaScript/TypeScript (`vtsls`), ESLint (`eslint`), Lua (`lua_ls`), Vimscript (`vimls`), Postgres/SQL (`postgres_lsp`, `sql_formatter`), Python (`pyright` + `ruff`), npm/JSON intellisense (`jsonls` + schemastore para `package.json`, `tsconfig.json`, `.eslintrc`), HTML/CSS (`html`, `cssls`, `emmet`, `tailwindcss`), Bash, PowerShell, Markdown, YAML, TOML.
 - **Treesitter**: syntax + indent for JS/TS/TSX, HTML, CSS/SCSS, Python, Java, SQL, JSON/JSONC, YAML, TOML, XML, Lua, Bash, PowerShell, Markdown, Vim, regex, gitignore/diff.
-- **Workflow**: Telescope (files/grep/symbols/diagnostics), Trouble, Flash, Harpoon, Oil, Yanky (history), Genghis, Zen Mode, WakaTime, **which-key** (aparece al presionar `<Espacio>` o `<leader>?`).
+- **Workflow**: Telescope (files/grep/symbols/diagnostics), Trouble, Flash, Harpoon, Oil, Yanky (history), Genghis, Zen Mode, **which-key** (aparece al presionar `<Espacio>` o `<leader>?`).
 - **Editing**: autopairs + autotag, `Comment.nvim` (`gcc`/`gc`, TSX-aware), `mini.surround` (`sa`/`sd`/`sr`), `guess-indent`, `vim-matchup`.
 - **Git**: `gitsigns` (hunks with `]h`/`[h` and `<leader>g*`, see [Git hunks](#git-hunks)) + `rayso.nvim` for screenshots (`<leader>sc` in visual mode, no external binary)
-- **Statusline**: per-split `lualine` (each split gets its own, inactive ones dimmed, none in the tree) + orange active-window border (`colorful-winsep`) + `bufferline` + `nvim-notify`
-- **Format on save**: `conform.nvim` — `prettierd` (web/markdown/yaml/graphql), `ruff_format` (Python), `stylua` (Lua), `google-java-format` (Java), `shfmt` (sh/bash/zsh); with LSP fallback (see [Format](#format))
+- **Statusline**: per-split `lualine` (cada split con su statusline, inactivos atenuados) + `bufferline` + `nvim-notify`
+- **Format on save**: `conform.nvim` — `prettierd` (web/markdown/yaml/graphql), `ruff_format` (Python), `stylua` (Lua), `google-java-format` (Java), `sql-formatter` (SQL), `shfmt` (sh/bash/zsh); con fallback a LSP.
 - **In-buffer Markdown**: `render-markdown.nvim` renders it nicely, no browser needed
 - **Live server**: `live-preview.nvim` (`<leader>pv`) serves HTML with live reload (see [Live Server](#live-server))
-- **Terminal**: `<Esc>` exits to Normal mode, `<C-h/j/k/l>` moves between splits with `Navigator.nvim`
+- **Terminal**: `<leader>tt` abre/cierra terminal abajo (reutiliza la sesión). `<Esc>` vuelve a Normal y `<C-h/j/k/l>` navega splits.
 
 ## Structure
 
@@ -32,8 +32,8 @@ lua/core/treesitter.lua  Parser list + setup (0.11 / 0.12 API)
 lua/plugins/dashboard.lua  alpha-nvim start screen (centered OMNI banner)
 lua/plugins/ui.lua       Themes, lualine, bufferline, notify, noice, zen
 lua/plugins/lsp.lua      Treesitter, Mason, blink.cmp, lspconfig, Java
-lua/plugins/java.lua     Java: mason-tool-installer (jdtls/test/debug + prettierd/stylua/ruff), nvim-dap + UI, conform (format on save multi-lenguaje)
-lua/plugins/workflow.lua Telescope, Trouble, Flash, Harpoon, Oil, Yanky
+lua/plugins/java.lua     DAP + DAP UI + conform.nvim (format on save multi-lenguaje)
+lua/plugins/workflow.lua Telescope, Trouble, Flash, Harpoon, Oil, Yanky, Navigator, Genghis
 lua/plugins/git.lua      gitsigns (hunk keymaps `<leader>g*`, `]h`/`[h`), rayso.nvim (screenshots without CLI freeze)
 lua/plugins/explorer.lua nvim-tree (right side, follows the active buffer)
 lua/plugins/editing.lua  nvim-autopairs ({} [] () "") + nvim-ts-autotag (<>)
@@ -95,14 +95,16 @@ Leader is `<Space>`.
 |------|--------|
 | `<C-s>` | Save file (normal/insert/visual) |
 | `<Esc>` | Clear search highlight |
-| `<leader>th` | Theme picker (25 themes) |
+| `<leader>th` | Theme picker (25 themes, se guarda) |
+| `<leader>tt` | Terminal toggle (abajo) |
 | `<leader>z` | Zen Mode |
 | `<leader>nd` | Close/dismiss all notifications |
 | `<leader>cf` | Format buffer (conform, async) |
 | `<leader>cd` | Line diagnostics (float) |
 | `[d` / `]d` | Prev/next diagnostic |
-| `<leader>l` | Lazy (plugins) |
+| `<leader>li` | LSP info |
 | `<leader>cm` | Mason (LSP/tools) |
+| `<leader>l` | Lazy (plugins) |
 
 > If a notification does not go away with `<leader>nd`, close it with `:NoiceDismiss`.
 
@@ -149,15 +151,27 @@ Create them with native keys, move between them with `Navigator.nvim`:
 | `<C-w>c` / `<C-w>o` | Close split / keep only current (forced with `!`, no save prompt) |
 | `<C-h>` / `<C-j>` / `<C-k>` / `<C-l>` | Move to left / down / up / right split |
 
-### Terminal (`:terminal`)
+### Terminal
 
 | Keys | Action |
 |------|--------|
-| `<Esc>` | Exit Terminal-Insert to Normal mode (`<C-\><C-n>`) |
-| `<C-h>` / `<C-j>` / `<C-k>` / `<C-l>` | Move to left / down / up / right split via `Navigator.nvim` |
+| `<leader>tt` | Toggle terminal (split abajo, misma sesión) |
+| `<Esc>` | Exit Terminal-Insert to Normal mode |
+| `<C-h>` / `<C-j>` / `<C-k>` / `<C-l>` | Move to left / down / up / right split |
 | `i` / `a` | Go back to terminal input |
 
-Flow: open with `:terminal`, press `<Esc>` to move with `hjkl` / `Ctrl-w`, press `i` to type again.
+### Debug (DAP)
+
+| Keys | Action |
+|------|--------|
+| `<leader>db` | Toggle breakpoint |
+| `<leader>dc` | Continue / start |
+| `<leader>do` / `<leader>di` / `<leader>dO` | Step over / into / out |
+| `<leader>dr` | REPL |
+| `<leader>dt` | Terminate |
+| `<leader>du` | Toggle DAP UI |
+
+> Java: `jdtls` incluye bundles de `java-debug-adapter` y `java-test`. Config lista para *attach* a JVM en `localhost:5005` (`<leader>dc`).
 
 ### Yanky (yank history)
 
