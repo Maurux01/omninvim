@@ -5,7 +5,13 @@ return {
     priority = 1000,
     config = function()
       require("catppuccin").setup({ flavour = "frappe", transparent_background = true })
-      vim.cmd.colorscheme("catppuccin")
+      local theme_file = vim.fn.stdpath("state") .. "/colorscheme.txt"
+      local ok, lines = pcall(vim.fn.readfile, theme_file)
+      local saved = ok and lines and lines[1] or ""
+      if saved == "" or saved == "colorscheme catppuccin" or saved == "colorscheme catppuccin-frappe" then
+        vim.cmd.colorscheme("catppuccin")
+      end
+      -- otros temas se aplican en VeryLazy desde keymaps.lua (load_saved_theme)
     end,
   },
   { "rose-pine/neovim", name = "rose-pine", lazy = true, config = function() require("rose-pine").setup({ variant = "moon" }) end },

@@ -112,33 +112,67 @@ vim.keymap.set("n", "<leader>bd", function()
   end
 end, { desc = "Close Buffer" })
 
+local theme_file = vim.fn.stdpath("state") .. "/colorscheme.txt"
+
+local function apply_theme(cmd, plugin)
+  if plugin then
+    pcall(require("lazy").load, { plugins = { plugin } })
+  end
+  local ok = pcall(vim.cmd, cmd)
+  if ok then
+    pcall(vim.fn.writefile, { cmd, plugin or "" }, theme_file)
+  end
+  return ok
+end
+
+local function load_saved_theme()
+  local ok, lines = pcall(vim.fn.readfile, theme_file)
+  if not ok or not lines or not lines[1] or lines[1] == "" then return end
+  local cmd = lines[1]
+  local plugin = lines[2]
+  if plugin == "" then plugin = nil end
+  -- catppuccin ya se carga por defecto; evita trabajo extra
+  if cmd == "colorscheme catppuccin" or cmd == "colorscheme catppuccin-frappe" then
+    pcall(vim.cmd, cmd)
+    return
+  end
+  apply_theme(cmd, plugin)
+end
+
+vim.api.nvim_create_autocmd("VimEnter", {
+  once = true,
+  callback = function() vim.schedule(load_saved_theme) end,
+})
+
 vim.keymap.set("n", "<leader>th", function()
   local themes = {
-    { name = "Catppuccin Frappe", cmd = "colorscheme catppuccin" },
-    { name = "Rose Pine Moon",    cmd = "colorscheme rose-pine" },
-    { name = "Tokyo Night",       cmd = "colorscheme tokyonight" },
-    { name = "Gruvbox Material",  cmd = "colorscheme gruvbox-material" },
-    { name = "Everforest",        cmd = "colorscheme everforest" },
-    { name = "Nord",              cmd = "colorscheme nord" },
-    { name = "OneDark",           cmd = "colorscheme onedark" },
-    { name = "Kanagawa Wave",     cmd = "colorscheme kanagawa" },
-    { name = "Dracula",           cmd = "colorscheme dracula" },
-    { name = "Cyberdream",        cmd = "colorscheme cyberdream" },
-    { name = "Eldritch",          cmd = "colorscheme eldritch" },
-    { name = "Oxocarbon",         cmd = "colorscheme oxocarbon" },
-    { name = "Moonfly",           cmd = "colorscheme moonfly" },
-    { name = "Sonokai",           cmd = "colorscheme sonokai" },
-    { name = "Code Dark",         cmd = "colorscheme codedark" },
-    { name = "VSCode",            cmd = "colorscheme vscode" },
-    { name = "GitHub Dark",       cmd = "colorscheme github_dark" },
-    { name = "Nightfox",          cmd = "colorscheme nightfox" },
-    { name = "Material Darker",   cmd = "colorscheme material" },
-    { name = "Nordic",            cmd = "colorscheme nordic" },
-    { name = "Melange",           cmd = "colorscheme melange" },
-    { name = "Tokyo Dark",        cmd = "colorscheme tokyodark" },
-    { name = "Ayu Dark",          cmd = "colorscheme ayu" },
-    { name = "OneNord",           cmd = "colorscheme onenord" },
-    { name = "Vesper",            cmd = "colorscheme vesper" },
+    { name = "Catppuccin Frappe", cmd = "colorscheme catppuccin-frappe", plugin = "catppuccin" },
+    { name = "Catppuccin Mocha", cmd = "colorscheme catppuccin-mocha", plugin = "catppuccin" },
+    { name = "Catppuccin Macchiato", cmd = "colorscheme catppuccin-macchiato", plugin = "catppuccin" },
+    { name = "Rose Pine Moon", cmd = "colorscheme rose-pine", plugin = "rose-pine" },
+    { name = "Tokyo Night", cmd = "colorscheme tokyonight-night", plugin = "tokyonight.nvim" },
+    { name = "Gruvbox Material", cmd = "colorscheme gruvbox-material", plugin = "gruvbox-material" },
+    { name = "Everforest", cmd = "colorscheme everforest", plugin = "everforest" },
+    { name = "Nord", cmd = "colorscheme nord", plugin = "nord.nvim" },
+    { name = "OneDark", cmd = "colorscheme onedark", plugin = "onedark.nvim" },
+    { name = "Kanagawa Wave", cmd = "colorscheme kanagawa", plugin = "kanagawa.nvim" },
+    { name = "Dracula", cmd = "colorscheme dracula", plugin = "dracula.nvim" },
+    { name = "Cyberdream", cmd = "colorscheme cyberdream", plugin = "cyberdream.nvim" },
+    { name = "Eldritch", cmd = "colorscheme eldritch", plugin = "eldritch.nvim" },
+    { name = "Oxocarbon", cmd = "colorscheme oxocarbon", plugin = "oxocarbon.nvim" },
+    { name = "Moonfly", cmd = "colorscheme moonfly", plugin = "moonfly" },
+    { name = "Sonokai", cmd = "colorscheme sonokai", plugin = "sonokai" },
+    { name = "Code Dark", cmd = "colorscheme codedark", plugin = "vim-code-dark" },
+    { name = "VSCode", cmd = "colorscheme vscode", plugin = "vscode" },
+    { name = "GitHub Dark", cmd = "colorscheme github_dark", plugin = "github-theme" },
+    { name = "Nightfox", cmd = "colorscheme nightfox", plugin = "nightfox.nvim" },
+    { name = "Material Darker", cmd = "colorscheme material", plugin = "material.nvim" },
+    { name = "Nordic", cmd = "colorscheme nordic", plugin = "nordic" },
+    { name = "Melange", cmd = "colorscheme melange", plugin = "melange" },
+    { name = "Tokyo Dark", cmd = "colorscheme tokyodark", plugin = "tokyodark.nvim" },
+    { name = "Ayu Dark", cmd = "colorscheme ayu", plugin = "ayu" },
+    { name = "OneNord", cmd = "colorscheme onenord", plugin = "onenord" },
+    { name = "Vesper", cmd = "colorscheme vesper", plugin = "vesper" },
   }
   require("telescope.pickers").new({}, {
     prompt_title = "Select Theme",
@@ -154,7 +188,7 @@ vim.keymap.set("n", "<leader>th", function()
         local selection = require("telescope.actions.state").get_selected_entry()
         require("telescope.actions").close(prompt_bufnr)
         if selection then
-          vim.cmd(selection.value.cmd)
+          apply_theme(selection.value.cmd, selection.value.plugin)
         end
       end)
       return true
