@@ -1,27 +1,45 @@
 # omninvim
 
-A fullstack Neovim setup built on [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) ideas and managed with **Lazy.nvim**.
+Config de Neovim rápida y minimalista para desarrollo fullstack, basada en ideas de [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim) y gestionada con **lazy.nvim**.
 
-## Features
+## Qué incluye
 
-- **File explorer on the right**: `nvim-tree` sidebar (`<leader>e` to toggle, `<leader>E` to focus)
-- **Floating command line**: `noice.nvim` popup (`:` floats centered, `lualine` stays glued to the bottom)
-- **Real line numbers**: absolute numbers, no relative mode
-- **No `~` filler**: clean end-of-buffer via `fillchars`
-- **25 temas** (Catppuccin Frappe por defecto). Cambia con `<leader>th` y el tema elegido se guarda/restaura al reiniciar
-- **Small, non-intrusive notifications**: compact `nvim-notify` (bottom-right, short timeout) + noice routes that silence noisy "written/yanked" messages.
-- **Completion**: `blink.cmp` (LSP, path, snippets, buffer) with rounded menu/docs/signature.
-- **LSP via Mason (instalados por el script)**: Java (`jdtls`), JavaScript/TypeScript (`vtsls`), ESLint (`eslint`), Lua (`lua_ls`), Vimscript (`vimls`), Postgres/SQL (`postgres_lsp`, `sql_formatter`), Python (`pyright` + `ruff`), npm/JSON intellisense (`jsonls` + schemastore para `package.json`, `tsconfig.json`, `.eslintrc`), HTML/CSS (`html`, `cssls`, `emmet`, `tailwindcss`), Bash, PowerShell, Markdown, YAML, TOML.
-- **Debug/Test**: DAP + DAP UI (`debugpy` para Python, `js-debug-adapter` para JS/TS Node, `java-debug-adapter`/`java-test` para Java). Neotest (Python/pytest).
-- **Treesitter**: syntax + indent for JS/TS/TSX, HTML, CSS/SCSS, Python, Java, SQL, JSON/JSONC, YAML, TOML, XML, Lua, Bash, PowerShell, Markdown, Vim, regex, gitignore/diff.
-- **Workflow**: Telescope (files/grep/symbols/diagnostics), Trouble, Flash, Harpoon, Oil, Yanky (history), Genghis, Zen Mode, **which-key** (aparece al presionar `<Espacio>` o `<leader>?`).
-- **Editing**: autopairs + autotag, `Comment.nvim` (`gcc`/`gc`, TSX-aware), `mini.surround` (`sa`/`sd`/`sr`), `guess-indent`, `vim-matchup`.
-- **Git**: `gitsigns` (hunks with `]h`/`[h` and `<leader>g*`, see [Git hunks](#git-hunks)) + `rayso.nvim` for screenshots (`<leader>sc` in visual mode, no external binary)
-- **Statusline**: per-split `lualine` (cada split con su statusline, inactivos atenuados) + `bufferline` + `nvim-notify`
-- **Format on save**: `conform.nvim` — `prettierd` (web/markdown/yaml/graphql), `ruff_format` (Python), `stylua` (Lua), `google-java-format` (Java), `sql-formatter` (SQL), `shfmt` (sh/bash/zsh); con fallback a LSP.
-- **In-buffer Markdown**: `render-markdown.nvim` renders it nicely, no browser needed
-- **Live server**: `live-preview.nvim` (`<leader>pv`) serves HTML with live reload (see [Live Server](#live-server))
-- **Terminal**: `<leader>tt` abre/cierra terminal abajo (reutiliza la sesión). `<Esc>` vuelve a Normal y `<C-h/j/k/l>` navega splits.
+- **Rápida por defecto**: plugins pesados fuera; carga bajo demanda (LSP/completion, DAP, formatter, Telescope, Oil, Harpoon, etc.).
+- **Tema**: **Catppuccin Frappe** por defecto. Cambia con `<leader>th` y la elección se guarda/restaura al reiniciar.
+- **UI limpia**: banner Alpha, `lualine` por split, `bufferline`, `noice` (cmdline flotante), notificaciones compactas (`nvim-notify`, abajo a la derecha).
+- **LSP + autocompletado**: `nvim-lspconfig` + `mason.nvim` + `blink.cmp` (LSP/path/snippets/buffer), con diagnósticos discretos.
+- **Lenguajes listos** (instalados por `script.sh`/Mason):
+  - Java: `jdtls` (nvim-jdtls, debug/test bundles)
+  - JavaScript/TypeScript/Node: `vtsls`, `eslint`, `eslint-lsp`, `jsonls` + SchemaStore (`package.json`/`tsconfig`/`.eslintrc`), `typescript`/`ts-node` global
+  - Lua: `lua_ls` (+ `stylua`)
+  - Vimscript: `vimls`
+  - Python: `pyright`, `ruff`, `debugpy`
+  - Postgres/SQL: `postgres_lsp`, `sql-formatter`
+  - Web: `html`, `cssls`, `emmet`, `tailwindcss`
+  - Shell/otros: `bashls`, `powershell_es`, `marksman`, `yamlls`, `taplo`
+- **Debug/Test**: DAP + DAP UI. Python (`debugpy`), JS/TS Node (`js-debug-adapter`), Java (`java-debug-adapter` + `java-test` vía nvim-jdtls). Neotest (Python/pytest).
+- **Formato al guardar**: `conform.nvim` (prettierd, ruff, stylua, google-java-format, sql-formatter, shfmt) con fallback a LSP.
+- **Treesitter**: resaltado/indent para JS/TS/TSX, HTML, CSS/SCSS, Python, Java, SQL, JSON/JSONC, YAML, TOML, XML, Lua, Bash, PowerShell, Markdown, Vim, regex, gitignore/diff.
+- **Workflow**: Telescope, Trouble, Flash, Harpoon, Oil, Yanky, Genghis, Zen Mode, which-key.
+- **Edición**: autopairs + autotag, comentarios (`gcc`/`gc`), surround (`sa/sd/sr`), guess-indent, matchup.
+- **Git**: gitsigns (`]h/[h`, `<leader>g*`) + rayso (`<leader>sc`, visual).
+
+## Atajos rápidos
+
+| Tecla | Acción |
+|---|---|
+| `<Space>` | Leader / abre which-key |
+| `<leader>?` | Ayuda de atajos |
+| `<leader>th` | Cambiar tema (se guarda) |
+| `<leader>e` / `<leader>E` | Árbol de archivos |
+| `<leader>ff` / `<leader>fg` | Buscar archivos / texto |
+| `<leader>tt` | Terminal toggle |
+| `<leader>cf` | Formatear |
+| `<leader>cd` / `[d` `]d` | Diagnósticos |
+| `<leader>li` / `<leader>cm` | LSP info / Mason |
+| `<leader>db` / `<leader>dc` / `<leader>du` | Debug (breakpoint/continue/UI) |
+| `<leader>cjt` / `<leader>cjn` | Java test class/method |
+| `<leader>tn` / `<leader>tf` | Test nearest/file (neotest) |
 
 ## Structure
 
