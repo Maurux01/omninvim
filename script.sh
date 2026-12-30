@@ -560,7 +560,9 @@ install_language_servers() {
         # Lua / Vimscript
         lua-language-server vim-language-server stylua
         # Python
-        pyright ruff
+        pyright ruff debugpy
+        # JS/TS debug
+        js-debug-adapter
         # Postgres / SQL
         postgres-language-server sql-formatter
         # Shell / PowerShell

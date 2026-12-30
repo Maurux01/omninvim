@@ -12,6 +12,7 @@ A fullstack Neovim setup built on [kickstart.nvim](https://github.com/nvim-lua/k
 - **Small, non-intrusive notifications**: compact `nvim-notify` (bottom-right, short timeout) + noice routes that silence noisy "written/yanked" messages.
 - **Completion**: `blink.cmp` (LSP, path, snippets, buffer) with rounded menu/docs/signature.
 - **LSP via Mason (instalados por el script)**: Java (`jdtls`), JavaScript/TypeScript (`vtsls`), ESLint (`eslint`), Lua (`lua_ls`), Vimscript (`vimls`), Postgres/SQL (`postgres_lsp`, `sql_formatter`), Python (`pyright` + `ruff`), npm/JSON intellisense (`jsonls` + schemastore para `package.json`, `tsconfig.json`, `.eslintrc`), HTML/CSS (`html`, `cssls`, `emmet`, `tailwindcss`), Bash, PowerShell, Markdown, YAML, TOML.
+- **Debug/Test**: DAP + DAP UI (`debugpy` para Python, `js-debug-adapter` para JS/TS Node, `java-debug-adapter`/`java-test` para Java). Neotest (Python/pytest).
 - **Treesitter**: syntax + indent for JS/TS/TSX, HTML, CSS/SCSS, Python, Java, SQL, JSON/JSONC, YAML, TOML, XML, Lua, Bash, PowerShell, Markdown, Vim, regex, gitignore/diff.
 - **Workflow**: Telescope (files/grep/symbols/diagnostics), Trouble, Flash, Harpoon, Oil, Yanky (history), Genghis, Zen Mode, **which-key** (aparece al presionar `<Espacio>` o `<leader>?`).
 - **Editing**: autopairs + autotag, `Comment.nvim` (`gcc`/`gc`, TSX-aware), `mini.surround` (`sa`/`sd`/`sr`), `guess-indent`, `vim-matchup`.
@@ -65,7 +66,7 @@ cd omninvim
 ./script.sh
 ```
 
-The script only installs what's missing (Neovim 0.11.5+, `rg`, `fd`, node, global `typescript`/`eslint`, Mason LSPs & formatters for Java/JS/TS/Lua/Vimscript/Postgres/Python, Treesitter parsers), backs up your old `~/.config/nvim`, and copies this config over. Re-running it just re-syncs.
+The script only installs what's missing (Neovim 0.11.5+, `rg`, `fd`, node, global `typescript`/`eslint`, Mason LSPs/formatters/debug adapters for Java/JS/TS/Lua/Vimscript/Postgres/Python, Treesitter parsers), backs up your old `~/.config/nvim`, and copies this config over. Re-running it just re-syncs.
 
 Open `nvim`, then `:Lazy` / `:Mason` to verify.
 
@@ -172,6 +173,7 @@ Create them with native keys, move between them with `Navigator.nvim`:
 | `<leader>du` | Toggle DAP UI |
 
 > Java: `nvim-jdtls` + bundles de `java-debug-adapter`/`java-test` (Mason). `<leader>dc` lanza/adjunta debug; `<leader>cjt` test class, `<leader>cjn` test método, `<leader>cjo` organizar imports.
+> Python: `debugpy` (launch file). JS/TS: `js-debug-adapter` (pwa-node launch/attach). Tests Python: `<leader>tn/tf/ts/to` (neotest + pytest).
 
 ### Yanky (yank history)
 
