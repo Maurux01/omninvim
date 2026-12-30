@@ -32,7 +32,7 @@ lua/core/treesitter.lua  Parser list + setup (0.11 / 0.12 API)
 lua/plugins/dashboard.lua  alpha-nvim start screen (centered OMNI banner)
 lua/plugins/ui.lua       Themes, lualine, bufferline, notify, noice, zen
 lua/plugins/lsp.lua      Treesitter, Mason, blink.cmp, lspconfig, Java
-lua/plugins/java.lua     DAP + DAP UI + conform.nvim (format on save multi-lenguaje)
+lua/plugins/java.lua     Java (nvim-jdtls + bundles Mason) + DAP/DAP UI + conform.nvim
 lua/plugins/workflow.lua Telescope, Trouble, Flash, Harpoon, Oil, Yanky, Navigator, Genghis
 lua/plugins/git.lua      gitsigns (hunk keymaps `<leader>g*`, `]h`/`[h`), rayso.nvim (screenshots without CLI freeze)
 lua/plugins/explorer.lua nvim-tree (right side, follows the active buffer)
@@ -171,7 +171,7 @@ Create them with native keys, move between them with `Navigator.nvim`:
 | `<leader>dt` | Terminate |
 | `<leader>du` | Toggle DAP UI |
 
-> Java: `jdtls` incluye bundles de `java-debug-adapter` y `java-test`. Config lista para *attach* a JVM en `localhost:5005` (`<leader>dc`).
+> Java: `nvim-jdtls` + bundles de `java-debug-adapter`/`java-test` (Mason). `<leader>dc` lanza/adjunta debug; `<leader>cjt` test class, `<leader>cjn` test método, `<leader>cjo` organizar imports.
 
 ### Yanky (yank history)
 

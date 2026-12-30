@@ -173,19 +173,6 @@ return {
           },
         },
       })
-      -- Java (jdtls instalado por Mason/script.sh) + bundles de debug/test
-      local mason = vim.fn.stdpath("data") .. "/mason/packages"
-      local bundles = {}
-      local debug_jar = vim.fn.glob(mason .. "/java-debug-adapter/extension/server/com.microsoft.java.debug.plugin-*.jar", true)
-      if debug_jar ~= "" then
-        bundles[#bundles + 1] = debug_jar
-      end
-      local test_jars = vim.fn.glob(mason .. "/java-test/extension/server/*.jar", true, true)
-      vim.list_extend(bundles, test_jars)
-      vim.lsp.config("jdtls", {
-        capabilities = capabilities,
-        init_options = { bundles = bundles },
-      })
 
       local servers = {
         "vtsls",
@@ -205,7 +192,6 @@ return {
         "lua_ls",
         "bashls",
         "powershell_es",
-        "jdtls",
       }
 
       require("mason-lspconfig").setup({
