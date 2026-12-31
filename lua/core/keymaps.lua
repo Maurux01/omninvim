@@ -44,9 +44,34 @@ vim.keymap.set("t", "<leader>tt", function()
   toggle_terminal()
 end, { desc = "Terminal (toggle)" })
 
--- Harpoon keymaps: definidos en lua/plugins/workflow.lua (lazy)
+-- Toggle terminal (derecha, vertical, reutiliza el mismo buffer)
+local term_v_buf, term_v_win
+local function toggle_terminal_vertical()
+  if term_v_win and vim.api.nvim_win_is_valid(term_v_win) then
+    vim.api.nvim_win_hide(term_v_win)
+    term_v_win = nil
+    return
+  end
+  vim.cmd("botright vsplit")
+  vim.cmd("vertical resize " .. math.floor(vim.o.columns / 2))
+  if term_v_buf and vim.api.nvim_buf_is_valid(term_v_buf) then
+    vim.api.nvim_win_set_buf(0, term_v_buf)
+  else
+    vim.cmd("terminal")
+    term_v_buf = vim.api.nvim_get_current_buf()
+    vim.bo[term_v_buf].buflisted = false
+  end
+  term_v_win = vim.api.nvim_get_current_win()
+  vim.cmd("startinsert")
+end
+vim.keymap.set("n", "<leader>tv", toggle_terminal_vertical, { desc = "Terminal vertical (toggle)" })
+vim.keymap.set("t", "<leader>tv", function()
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<C-\\><C-n>", true, false, true), "n", false)
+  toggle_terminal_vertical()
+end, { desc = "Terminal vertical (toggle)" })
 
-vim.keymap.set({ "n", "x", "o" }, "s", function() require("flash").jump() end, { desc = "Flash Jump" })
+-- Harpoon/Flash keymaps: definidos en lua/plugins/workflow.lua (lazy)
+
 vim.keymap.set("n", "<leader>z", "<cmd>ZenMode<CR>", { desc = "Zen Mode" })
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 vim.keymap.set("n", "<C-s>", "<cmd>w<CR>", { desc = "Save" })
@@ -64,11 +89,6 @@ vim.keymap.set("v", ">", ">gv", { desc = "Indent right" })
 vim.keymap.set("n", "[d", function() vim.diagnostic.jump({ count = -1, float = true }) end, { desc = "Diagnóstico anterior" })
 vim.keymap.set("n", "]d", function() vim.diagnostic.jump({ count = 1, float = true }) end, { desc = "Diagnóstico siguiente" })
 vim.keymap.set("n", "<leader>cd", vim.diagnostic.open_float, { desc = "Diagnóstico (float)" })
-
--- Formatear buffer
-vim.keymap.set({ "n", "v" }, "<leader>cf", function()
-  require("conform").format({ async = true, lsp_format = "fallback" })
-end, { desc = "Formatear buffer" })
 
 -- Utilidades
 vim.keymap.set("n", "<leader>l", "<cmd>Lazy<CR>", { desc = "Lazy" })

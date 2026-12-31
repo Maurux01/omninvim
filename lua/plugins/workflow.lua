@@ -42,15 +42,32 @@ return {
       { "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<CR>", desc = "Diagnósticos buffer" },
       { "<leader>xs", "<cmd>Trouble symbols toggle focus=false<CR>", desc = "Símbolos (Trouble)" },
       { "<leader>xq", "<cmd>Trouble qflist toggle<CR>", desc = "Quickfix (Trouble)" },
+      { "<leader>xl", "<cmd>Trouble loclist toggle<CR>", desc = "Loclist (Trouble)" },
     },
-    config = function()
-      require("trouble").setup()
-    end,
+    opts = {},
+  },
+  {
+    "folke/todo-comments.nvim",
+    event = "VeryLazy",
+    dependencies = { "nvim-lua/plenary.nvim" },
+    opts = {},
+    keys = {
+      { "]t", function() require("todo-comments").jump_next() end, desc = "Next TODO" },
+      { "[t", function() require("todo-comments").jump_prev() end, desc = "Prev TODO" },
+      { "<leader>xt", "<cmd>TodoTrouble<CR>", desc = "TODOs (Trouble)" },
+      { "<leader>ft", "<cmd>TodoTelescope<CR>", desc = "TODOs (Telescope)" },
+    },
   },
   {
     "folke/flash.nvim",
     event = "VeryLazy",
     opts = {},
+    keys = {
+      { "s", mode = { "n", "x", "o" }, function() require("flash").jump() end, desc = "Flash Jump" },
+      { "S", mode = { "n", "x", "o" }, function() require("flash").treesitter() end, desc = "Flash Treesitter" },
+      { "r", mode = "o", function() require("flash").remote() end, desc = "Flash Remote" },
+      { "R", mode = { "o", "x" }, function() require("flash").treesitter_search() end, desc = "Flash Treesitter Search" },
+    },
   },
   {
     "ThePrimeagen/harpoon",
@@ -89,12 +106,7 @@ return {
   },
   {
     "numToStr/Navigator.nvim",
-    keys = {
-      { "<C-h>", function() require("Navigator").left() end, desc = "Nav left" },
-      { "<C-j>", function() require("Navigator").down() end, desc = "Nav down" },
-      { "<C-k>", function() require("Navigator").up() end, desc = "Nav up" },
-      { "<C-l>", function() require("Navigator").right() end, desc = "Nav right" },
-    },
+    lazy = false,
     opts = {},
   },
   {

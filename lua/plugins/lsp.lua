@@ -53,8 +53,16 @@ return {
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("SimplevimLspKeys", { clear = true }),
         callback = function(event)
-          vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = event.buf, desc = "Go to Definition" })
-          vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buffer = event.buf, desc = "Go to Declaration" })
+          local map = function(mode, lhs, rhs, desc)
+            vim.keymap.set(mode, lhs, rhs, { buffer = event.buf, desc = desc })
+          end
+          map("n", "gd", vim.lsp.buf.definition, "Go to Definition")
+          map("n", "gD", vim.lsp.buf.declaration, "Go to Declaration")
+          map("n", "gr", vim.lsp.buf.references, "References")
+          map("n", "gi", vim.lsp.buf.implementation, "Implementation")
+          map("n", "<leader>cr", vim.lsp.buf.rename, "Rename symbol")
+          map({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, "Code Action")
+          map("n", "<leader>ch", function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled()) end, "Toggle Inlay Hints")
         end,
       })
 
@@ -206,8 +214,7 @@ return {
   },
   {
     "brenoprata10/nvim-highlight-colors",
-    config = function()
-      require("nvim-highlight-colors").setup({ render = "background" })
-    end,
+    event = "BufReadPost",
+    opts = { render = "background" },
   },
 }

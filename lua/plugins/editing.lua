@@ -28,11 +28,21 @@ return {
       })
     end,
   },
-  -- Rodear/cambiar pares: sa, sd, sr (mini.surround)
+  -- Rodear/cambiar pares: gsa, gsd, gsr, etc. (prefijo gs para no chocar con flash "s")
   {
     "echasnovski/mini.surround",
     event = "VeryLazy",
-    opts = {},
+    opts = {
+      mappings = {
+        add = "gsa",
+        delete = "gsd",
+        find = "gsf",
+        find_left = "gsF",
+        highlight = "gsh",
+        replace = "gsr",
+        update_n_lines = "gsn",
+      },
+    },
   },
   -- Detecta indentación del archivo automáticamente
   { "NMAC427/guess-indent.nvim", event = "BufReadPost", opts = {} },

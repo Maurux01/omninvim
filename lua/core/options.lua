@@ -53,21 +53,41 @@ opt.pumheight = 10
 opt.undofile = true
 opt.confirm = false
 opt.smoothscroll = true
--- Wayland + wl-clipboard: wl-paste imprime "Nothing is copied" (exit 1)
--- con el clipboard vacío y yanky (sync_with_ring) lo dispara al inicio.
--- Se silencia stderr: exit 1 con salida vacía = clipboard vacío, sin error visible.
-vim.g.clipboard = {
-  name = "wl-clipboard",
-  copy = {
-    ["+"] = "wl-copy --foreground --type text/plain",
-    ["*"] = "wl-copy --foreground --primary --type text/plain",
-  },
-  paste = {
-    ["+"] = { "sh", "-c", "wl-paste --no-newline 2>/dev/null || true" },
-    ["*"] = { "sh", "-c", "wl-paste --primary --no-newline 2>/dev/null || true" },
-  },
-  cache_enabled = 1,
-}
+opt.inccommand = "split"
+opt.breakindent = true
+if vim.fn.executable("rg") == 1 then
+  opt.grepprg = "rg --vimgrep --smart-case --hidden --glob '!.git/'"
+  opt.grepformat = "%f:%l:%c:%m"
+end
+-- Clipboard del sistema: en i3/X11 usa xclip, en Wayland usa wl-clipboard.
+-- unnamedplus hace que todo yank/delete vaya al portapapeles del sistema.
+if vim.env.WAYLAND_DISPLAY and vim.env.WAYLAND_DISPLAY ~= "" then
+  vim.g.clipboard = {
+    name = "wl-clipboard",
+    copy = {
+      ["+"] = "wl-copy --foreground --type text/plain",
+      ["*"] = "wl-copy --foreground --primary --type text/plain",
+    },
+    paste = {
+      ["+"] = { "sh", "-c", "wl-paste --no-newline 2>/dev/null || true" },
+      ["*"] = { "sh", "-c", "wl-paste --primary --no-newline 2>/dev/null || true" },
+    },
+    cache_enabled = 1,
+  }
+elseif vim.env.DISPLAY and vim.env.DISPLAY ~= "" then
+  vim.g.clipboard = {
+    name = "xclip",
+    copy = {
+      ["+"] = { "xclip", "-quiet", "-i", "-selection", "clipboard" },
+      ["*"] = { "xclip", "-quiet", "-i", "-selection", "primary" },
+    },
+    paste = {
+      ["+"] = { "sh", "-c", "xclip -o -selection clipboard 2>/dev/null || true" },
+      ["*"] = { "sh", "-c", "xclip -o -selection primary 2>/dev/null || true" },
+    },
+    cache_enabled = 1,
+  }
+end
 opt.clipboard = "unnamedplus"
 
 -- Neovim solo usa WinSeparator (no existe WinSeparatorNC): todos los

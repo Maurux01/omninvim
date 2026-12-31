@@ -24,6 +24,17 @@ return {
       })
     end,
   },
+  -- Diff/Historial git (UI completa)
+  {
+    "sindrets/diffview.nvim",
+    cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory" },
+    keys = {
+      { "<leader>gv", "<cmd>DiffviewOpen<CR>", desc = "Git: Diffview" },
+      { "<leader>gH", "<cmd>DiffviewFileHistory %<CR>", desc = "Git: historial archivo" },
+      { "<leader>gq", "<cmd>DiffviewClose<CR>", desc = "Git: cerrar Diffview" },
+    },
+    opts = {},
+  },
   -- Screenshots sin depender del binario externo `freeze`:
   -- usa la API de ray.so (solo necesita curl + internet).
   {
