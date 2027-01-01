@@ -90,6 +90,19 @@ elseif vim.env.DISPLAY and vim.env.DISPLAY ~= "" then
 end
 opt.clipboard = "unnamedplus"
 
+-- Texto plano / escritura: mejor lectura sin afectar código.
+vim.opt.spelllang = { "es", "en" }
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("PlainTextSettings", { clear = true }),
+  pattern = { "text", "markdown", "gitcommit" },
+  callback = function()
+    vim.opt_local.wrap = true
+    vim.opt_local.linebreak = true
+    vim.opt_local.breakindent = true
+  end,
+  desc = "Ajustes de lectura para texto/markdown",
+})
+
 -- Neovim solo usa WinSeparator (no existe WinSeparatorNC): todos los
 -- bordes comparten el mismo color, por eso activa/inactiva se veían igual.
 -- Se deja una base visible y el plugin colorful-winsep pinta la activa.
